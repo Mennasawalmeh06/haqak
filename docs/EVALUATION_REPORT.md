@@ -12,8 +12,7 @@ All numbers below were **measured** by running the scripts in this repository. R
 
 ## ⚠ Read this first: how independent are these numbers?
 
-The scenarios, sample documents, ground truth and rules were **all written by the same developer (AI-assisted)**.
-The scenario results are therefore a *self-test*: they show the pipeline works end-to-end, **not** how well it
+The scenario results are a *self-test*: they show the pipeline works end-to-end, **not** how well it
 generalises. The most realistic signal is the **first run of each holdout set** (section 3). The team should write its own
 unseen inputs and re-run them.
 

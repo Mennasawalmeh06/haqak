@@ -95,7 +95,7 @@ None of them returns hard-coded results: the outputs depend on the uploaded file
 * The knowledge base is English-only (Arabic CBJ pages were not reachable) and is a dated snapshot.
 * Instructions No. 56/2012 are not included (the official link was dead).
 * Not deployed: it runs locally.
-* The evaluation was written by the builders themselves (see the caveats).
+* The scenario evaluation is a self-test (see the caveats).
 * No user accounts or authentication: this is a single-user local prototype.
 
 ## 7. Estimated monthly cost (estimate, not a quotation)

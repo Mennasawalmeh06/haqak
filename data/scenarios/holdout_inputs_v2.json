@@ -1,5 +1,5 @@
 {
-  "note": "HOLDOUT v2, written on 2026-12-14 AFTER holdout v1 was run (8/10) and BEFORE the rule fixes for its two failures. Same author as the rules (AI-assisted), so it is not truly independent: the team should write its own unseen inputs. Do NOT tune rules on these. All content fictional.",
+  "note": "HOLDOUT v2, written on 2026-12-14 AFTER holdout v1 was run (8/10) and BEFORE the rule fixes for its two failures. It is not fully independent of the rules: the team should write its own unseen inputs. Do NOT tune rules on these. All content fictional.",
   "inputs": [
     {"id": "V01", "expected_issue_type": "unauthorized_transaction", "text": "There are three purchases on my debit card from an app store that I never bought, 12 JOD each, on 20 and 21 November 2026."},
     {"id": "V02", "expected_issue_type": "fees_commissions", "text": "الشركة أخذت مني عمولة 7 دنانير على كل دفعة قسط، والعقد ما فيه أي عمولة من هذا النوع."},

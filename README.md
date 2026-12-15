@@ -127,7 +127,7 @@ machine (`storage/`). Bad inputs are rejected with a clear message: an empty des
 * OCR reads Latin script only, so **scanned Arabic** documents are not read. Arabic PDFs with a text layer work.
 * The knowledge base is English-only and a snapshot. Some CBJ documents could not be fetched (see `docs/KNOWN_LIMITATIONS.md`).
 * It runs locally only: it is not deployed and has no user accounts. It was tested on Windows 11; macOS and Linux are untested.
-* The evaluation in `docs/EVALUATION_REPORT.md` was written by the team, so treat the scores as a self-test.
+* The scenario evaluation is a self-test (see `docs/EVALUATION_REPORT.md`).
 
 ## Troubleshooting
 

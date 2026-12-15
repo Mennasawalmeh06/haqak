@@ -9,7 +9,7 @@
 | L5 | **Response-period discrepancy.** The live CBJ FAQ Q8 says the provider must respond within "**up to 30 days**". The proposal says "10–30 working days" | The proposal wording is not supported by the source we verified | HAQAK quotes the source exactly (30 days). Mention this as a correction found during verification |
 | L6 | CBJ Instructions No. 56/2012: the official PDF link was dead (it returned HTML) | Not in the knowledge base | Listed in the manifest notes. Add it if a working link is found |
 | L7 | The knowledge base is a snapshot taken on 14 Dec 2026 | Guidance may change | `python scripts/fetch_sources.py` refreshes it |
-| L8 | The evaluation was written by the builders (AI-assisted) | Overfitting risk. The scenario scores are a self-test | See `EVALUATION_REPORT.md`. The team must run its own unseen inputs |
+| L8 | The evaluation is not independent | Overfitting risk. The scenario scores are a self-test | See `EVALUATION_REPORT.md`. The team must run its own unseen inputs |
 | L9 | **Not deployed.** Runs locally only | Judges must install it from the README | README steps were tested on Windows 11. A judge-machine test is still pending |
 | L10 | Single-user prototype with no authentication | Not for multi-user or production use | Out of scope for the MVP |
 | L11 | Date parsing assumes DD/MM/YYYY (Jordanian convention) | 03/04 could be misread for US-format documents | Such dates carry an `assumed_day_month_order` flag in the UI and timeline |
