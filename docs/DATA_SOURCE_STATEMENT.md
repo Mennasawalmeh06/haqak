@@ -44,5 +44,5 @@ credentials are in the repository: secrets are read from environment variables o
 
 ## 4. Who prepared it
 
-The synthetic scenarios, documents and ground truth were generated with AI assistance during development. The team
-must **review them** before submission.
+The synthetic scenarios, documents and ground truth were generated with AI assistance during development.
+The scenarios were reviewed by the team on 15 Dec 2026.
