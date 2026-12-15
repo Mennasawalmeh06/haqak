@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HAQAK — Financial Rights Agent</title>
+<link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/haqak.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="/"><img src="/assets/logo.svg" alt=""><span class="ar">حقك</span><b>HAQAK</b></a>
+    <nav class="nav">
+      <a href="#how" data-i18n="nav_how"></a>
+      <a href="#trust" data-i18n="nav_trust"></a>
+      <a href="/app#/dashboard" data-i18n="nav_app"></a>
+    </nav>
+    <button class="lang-btn" id="langBtn" type="button">EN</button>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-in">
+    <div>
+      <span class="eyebrow" data-i18n="eyebrow"></span>
+      <h1 data-i18n-html="hero_h1"></h1>
+      <p class="lead" data-i18n="hero_lead"></p>
+      <div class="ctas">
+        <a class="btn btn-gold" href="/app#/new" data-i18n="cta_start"></a>
+        <a class="btn btn-primary" href="/app#/try/S01" id="tryS01">▶ <span data-i18n="cta_s01"></span></a>
+        <a class="btn btn-ghost" href="/app#/dashboard" data-i18n="cta_demo"></a>
+      </div>
+      <p class="small" style="color:#9FB0CA;margin-top:18px" data-i18n="hero_note"></p>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <!-- Signature motif: scattered evidence fragments gather into an organised shield -->
+      <svg viewBox="0 0 440 420">
+        <defs>
+          <linearGradient id="sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#138585"/><stop offset="1" stop-color="#0B4F50"/></linearGradient>
+        </defs>
+        <path class="shield-line" d="M220 22 L376 82 L376 214 C376 310 304 364 220 392 C136 364 64 310 64 214 L64 82 Z"
+              fill="none" stroke="#B8954A" stroke-width="2"/>
+        <path d="M220 40 L360 94 L360 214 C360 300 296 348 220 374 C144 348 80 300 80 214 L80 94 Z" fill="url(#sh)" opacity=".22"/>
+        <g class="frag" style="--dx:-120px;--dy:-60px;--r:-18deg"><rect x="128" y="120" width="184" height="30" rx="8" fill="#FAF6EE"/><rect x="140" y="131" width="80" height="8" rx="4" fill="#0F6B6B"/><rect x="250" y="131" width="48" height="8" rx="4" fill="#B8954A"/></g>
+        <g class="frag" style="--dx:110px;--dy:-80px;--r:14deg"><rect x="128" y="166" width="150" height="30" rx="8" fill="#FAF6EE"/><rect x="140" y="177" width="56" height="8" rx="4" fill="#0E1B33"/><rect x="214" y="177" width="50" height="8" rx="4" fill="#0F6B6B"/></g>
+        <g class="frag" style="--dx:-100px;--dy:90px;--r:22deg"><rect x="128" y="212" width="118" height="30" rx="8" fill="#FAF6EE"/><rect x="140" y="223" width="70" height="8" rx="4" fill="#0F6B6B"/></g>
+        <g class="frag" style="--dx:120px;--dy:70px;--r:-12deg"><rect x="128" y="258" width="84" height="30" rx="8" fill="#FAF6EE"/><rect x="140" y="269" width="42" height="8" rx="4" fill="#B8954A"/></g>
+        <g class="node-gold">
+          <path d="M312 135 L330 230 M246 227 L330 230 M212 273 L330 230" stroke="#B8954A" stroke-width="2" stroke-linecap="round" fill="none"/>
+          <circle cx="330" cy="230" r="13" fill="#B8954A"/><circle cx="330" cy="230" r="22" fill="none" stroke="#B8954A" stroke-opacity=".4"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <span class="eyebrow" data-i18n="prob_eyebrow"></span>
+  <h2 data-i18n="prob_h"></h2>
+  <p class="sub" data-i18n="prob_p"></p>
+  <div class="fact-strip">
+    <div class="card"><div class="big num">4,800</div><div data-i18n="f1"></div><div class="src-note" data-i18n="f1_src"></div></div>
+    <div class="card"><div class="big num">≈ JOD 117,730</div><div data-i18n="f2"></div><div class="src-note" data-i18n="f1_src"></div></div>
+    <div class="card"><div class="big" data-i18n="f3_big"></div><div data-i18n="f3"></div><div class="src-note" data-i18n="f3_src"></div></div>
+  </div>
+</section>
+
+<section class="band" id="how" style="padding-top:20px">
+  <span class="eyebrow" data-i18n="how_eyebrow"></span>
+  <h2 data-i18n="how_h"></h2>
+  <div class="steps">
+    <div class="card"><h4 data-i18n="s1"></h4><p data-i18n="s1p"></p></div>
+    <div class="card"><h4 data-i18n="s2"></h4><p data-i18n="s2p"></p></div>
+    <div class="card"><h4 data-i18n="s3"></h4><p data-i18n="s3p"></p></div>
+    <div class="card"><h4 data-i18n="s4"></h4><p data-i18n="s4p"></p></div>
+    <div class="card gate-step"><h4 data-i18n="s5"></h4><p data-i18n="s5p"></p></div>
+    <div class="card"><h4 data-i18n="s6"></h4><p data-i18n="s6p"></p></div>
+  </div>
+</section>
+
+<section class="trust" id="trust">
+  <div class="band">
+    <span class="eyebrow" data-i18n="trust_eyebrow"></span>
+    <h2 data-i18n="trust_h"></h2>
+    <div class="grid g-3" style="margin-top:24px">
+      <div class="card card-pad"><h3 data-i18n="t1"></h3><p data-i18n="t1p"></p></div>
+      <div class="card card-pad"><h3 data-i18n="t2"></h3><p data-i18n="t2p"></p></div>
+      <div class="card card-pad"><h3 data-i18n="t3"></h3><p data-i18n="t3p"></p></div>
+    </div>
+    <div class="ctas" style="margin-top:34px"><a class="btn btn-gold" href="/app#/new" data-i18n="cta_start"></a></div>
+  </div>
+</section>
+<footer class="foot" data-i18n="foot"></footer>
+
+<script>
+const T = {
+  ar: {
+    nav_how: "كيف يعمل", nav_trust: "الثقة والخصوصية", nav_app: "مساحة العمل",
+    eyebrow: "وكيل الحقوق المالية · الأردن",
+    hero_h1: "من الحيرة المالية <em>إلى الوضوح</em>.<br>من أدلة متناثرة إلى حقوق منظّمة.",
+    hero_lead: "صف مشكلتك مع البنك أو الجهة المالية بلغتك، وارفع وثائقك. يقرأ «حقك» المستندات، ويسترجع إرشادات البنك المركزي الأردني الرسمية، ويكشف الأدلة الناقصة، ويُعدّ ملف شكوى منظّماً — ولا يُنشئ شيئاً قبل موافقتك.",
+    cta_start: "ابدأ ملف شكوى", cta_s01: "جرّب الحالة التجريبية S01", cta_demo: "كل الحالات التجريبية",
+    hero_note: "يُعِدّ الملف فقط: لا يقدّم الشكاوى، ولا يتواصل مع المؤسسات، ولا يدخل إلى حساباتك.",
+    prob_eyebrow: "المشكلة", prob_h: "الشكوى المالية تبدأ بملف منظّم",
+    prob_p: "لحلّ نزاع على رسوم أو قسط أو شرط غير واضح، يحتاج العميل إلى معرفة مسار الشكوى الصحيح، وجمع الوثائق، وبناء تسلسل زمني، وكتابة الشكوى. هذه الخطوات متفرقة بين الإرشادات الرسمية، و«حقك» يسدّ فجوة الإعداد هذه.",
+    f1: "شكوى تلقّتها دائرة حماية المستهلك المالي خلال 2024", f1_src: "المصدر: تقرير حماية المستهلك المالي 2024، البنك المركزي الأردني، ص 9",
+    f2: "قيمة التعويضات التقريبية للعملاء في 2024",
+    f3_big: "حتى 30 يوماً", f3: "مدة رد مقدّم الخدمة قبل إمكانية التصعيد للبنك المركزي", f3_src: "المصدر: الأسئلة الشائعة للمستهلك المالي، البنك المركزي الأردني، س 8",
+    how_eyebrow: "كيف يعمل", how_h: "ست خطوات — والوكيل يتوقف دائماً لموافقتك",
+    s1: "1 · صف مشكلتك", s1p: "بلغتك: ماذا حدث، ومتى، والمبلغ، والجهة. أو جرّب حالة تجريبية.",
+    s2: "2 · ارفع وثائقك (اختياري)", s2p: "كشف حساب، عقد، رد البنك، إيصال. يقرؤها الوكيل مع رقم الصفحة، ويستخدم التعرّف الضوئي للمسح.",
+    s3: "3 · الوكيل يعمل", s3p: "يبني خطة خاصة بحالتك، ويبحث في إرشادات البنك المركزي الأردني، ويفحص الأدلة. ترى التقدّم مباشرة.",
+    s4: "4 · أجب عن أسئلته", s4p: "يسأل فقط عمّا ينقص، ولا يخترع الإجابات.",
+    s5: "5 · راجع ووافق — موافقة بشرية مطلوبة", s5p: "تراجع الحقائق والمسودة والمراجع وتعدّلها، ثم توافق صراحةً. لا شيء يُنشأ قبل ذلك.",
+    s6: "6 · نزّل التقرير", s6p: "تقرير PDF يُنشأ بعد موافقتك فقط، ويُتحقق منه آلياً.",
+    trust_eyebrow: "الثقة والخصوصية", trust_h: "مصمَّم ليكون صادقاً بشأن ما يعرفه وما لا يعرفه",
+    t1: "كل ادعاء له مصدر", t1p: "نميّز بين المصدر الرسمي، ومعلومات المستخدم، والحقائق المستخرجة، وتفسيرات النظام — في الواجهة وفي التقرير.",
+    t2: "بوابة موافقة حقيقية", t2p: "الخادم يرفض إنشاء التقرير دون موافقتك على النسخة نفسها التي راجعتها؛ أي تعديل لاحق يلغي الموافقة.",
+    t3: "بياناتك لديك", t3p: "يعمل محلياً ويحفظ الحالات على جهازك. العرض التجريبي يستخدم بيانات وهمية فقط.",
+    foot: "حقك HAQAK — مساعد لإعداد ملفات الشكاوى المالية. ليس جهة رقابية ولا بنكاً ولا استشارة قانونية. مشروع مسابقة RoboCraft 2.0."
+  },
+  en: {
+    nav_how: "How it works", nav_trust: "Trust & privacy", nav_app: "Workspace",
+    eyebrow: "Financial Rights Agent · Jordan",
+    hero_h1: "From financial confusion <em>to clarity</em>.<br>From scattered evidence to organised rights.",
+    hero_lead: "Describe your problem with a bank or financial company in your own words and upload your documents. HAQAK reads them, retrieves official Central Bank of Jordan guidance, finds missing evidence and prepares an organised complaint file — and generates nothing until you approve.",
+    cta_start: "Start a complaint file", cta_s01: "Try sample case S01", cta_demo: "All sample cases",
+    hero_note: "It only prepares the file: it never submits complaints, contacts institutions or accesses your accounts.",
+    prob_eyebrow: "The problem", prob_h: "A financial complaint starts with an organised file",
+    prob_p: "To resolve a dispute over fees, installments or unclear terms, a customer must find the right complaint route, collect documents, build a timeline and write the complaint. These steps are scattered across official guidance. HAQAK closes this preparation gap.",
+    f1: "complaints received by the CBJ Financial Consumer Protection Department in 2024", f1_src: "Source: CBJ Financial Consumer Protection Report 2024, p. 9",
+    f2: "approximate compensation paid to customers in 2024",
+    f3_big: "Up to 30 days", f3: "for the provider's response before a complaint can be escalated to the CBJ", f3_src: "Source: CBJ Frequently Asked Financial Consumer Questions, Q8",
+    how_eyebrow: "How it works", how_h: "Six steps — and the agent always stops for your approval",
+    s1: "1 · Describe your problem", s1p: "In your own words: what happened, when, the amount, the institution. Or try a sample case.",
+    s2: "2 · Upload documents (optional)", s2p: "Statement, contract, the bank's reply, a receipt. The agent reads them with page numbers; OCR for scans.",
+    s3: "3 · The agent works", s3p: "Builds a plan for your case, searches official Central Bank of Jordan guidance and checks the evidence. You watch it live.",
+    s4: "4 · Answer its questions", s4p: "It asks only for what is missing, and never invents answers.",
+    s5: "5 · Review & approve — human approval required", s5p: "You review and edit the facts, draft and references, then approve explicitly. Nothing is generated before that.",
+    s6: "6 · Download the report", s6p: "A PDF report generated only after your approval, then automatically verified.",
+    trust_eyebrow: "Trust & privacy", trust_h: "Designed to be honest about what it knows — and what it doesn't",
+    t1: "Every claim has a source", t1p: "Official sources, user statements, extracted facts and system interpretations are labelled separately — in the app and in the report.",
+    t2: "A real approval gate", t2p: "The server refuses to generate a report unless you approved the exact version you reviewed; any later edit withdraws the approval.",
+    t3: "Your data stays with you", t3p: "Runs locally and stores cases on your machine. The demo uses fictional data only.",
+    foot: "HAQAK — a financial complaint-preparation assistant. Not a regulator, bank or legal advice. RoboCraft 2.0 competition project."
+  }
+};
+function apply(lang) {
+  localStorage.setItem("haqak_lang", lang);
+  document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  document.querySelectorAll("[data-i18n]").forEach(el => el.textContent = T[lang][el.dataset.i18n] || "");
+  document.querySelectorAll("[data-i18n-html]").forEach(el => el.innerHTML = T[lang][el.dataset.i18nHtml] || "");
+  document.getElementById("langBtn").textContent = lang === "ar" ? "English" : "العربية";
+}
+let lang = localStorage.getItem("haqak_lang") || "ar";
+apply(lang);
+document.getElementById("langBtn").onclick = () => { lang = lang === "ar" ? "en" : "ar"; apply(lang); };
+</script>
+</body>
+</html>

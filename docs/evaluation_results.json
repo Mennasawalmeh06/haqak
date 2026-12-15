@@ -1,0 +1,625 @@
+{
+  "summary": {
+    "run_at": "2026-12-14 23:09:50",
+    "engine": "offline",
+    "fixed_today": "2026-12-14",
+    "planted_gaps_detected": "10/10",
+    "target_met": true,
+    "issue_classification": "10/10",
+    "approval_gate_enforced_all_cases": true,
+    "reports_generated_and_verified": 10,
+    "all_sources_traceable": true,
+    "extraction": {
+      "per_document": {
+        "01_card_statement_fictional.pdf": {
+          "doc_type_correct": true,
+          "doc_type": "account_statement",
+          "methods": [
+            "text_layer"
+          ],
+          "dates": {
+            "tp": 8,
+            "fp": 0,
+            "fn": 0,
+            "false_positives": [],
+            "missed": []
+          },
+          "amounts": {
+            "tp": 8,
+            "fp": 0,
+            "fn": 0,
+            "false_positives": [],
+            "missed": []
+          },
+          "references": {
+            "tp": 6,
+            "fp": 0,
+            "fn": 0,
+            "false_positives": [],
+            "missed": []
+          }
+        },
+        "02_card_terms_fictional.pdf": {
+          "doc_type_correct": true,
+          "doc_type": "contract",
+          "methods": [
+            "text_layer"
+          ],
+          "dates": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "false_positives": [],
+            "missed": []
+          },
+          "amounts": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "false_positives": [],
+            "missed": []
+          },
+          "references": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "false_positives": [],
+            "missed": []
+          }
+        },
+        "03_bank_response_letter_fictional.pdf": {
+          "doc_type_correct": true,
+          "doc_type": "provider_response",
+          "methods": [
+            "text_layer"
+          ],
+          "dates": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "false_positives": [],
+            "missed": []
+          },
+          "amounts": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "false_positives": [],
+            "missed": []
+          },
+          "references": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "false_positives": [],
+            "missed": []
+          }
+        },
+        "04_scanned_payment_receipt_fictional.pdf": {
+          "doc_type_correct": true,
+          "doc_type": "receipt",
+          "methods": [
+            "ocr"
+          ],
+          "dates": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "false_positives": [],
+            "missed": []
+          },
+          "amounts": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "false_positives": [],
+            "missed": []
+          },
+          "references": {
+            "tp": 2,
+            "fp": 0,
+            "fn": 0,
+            "false_positives": [],
+            "missed": []
+          }
+        },
+        "05_microfinance_contract_ar_fictional.pdf": {
+          "doc_type_correct": true,
+          "doc_type": "contract",
+          "methods": [
+            "text_layer"
+          ],
+          "dates": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "false_positives": [],
+            "missed": []
+          },
+          "amounts": {
+            "tp": 3,
+            "fp": 0,
+            "fn": 0,
+            "false_positives": [],
+            "missed": []
+          },
+          "references": {
+            "tp": 1,
+            "fp": 0,
+            "fn": 0,
+            "false_positives": [],
+            "missed": []
+          }
+        }
+      },
+      "totals": {
+        "tp": 40,
+        "fp": 0,
+        "fn": 0
+      },
+      "precision": 1.0,
+      "recall": 1.0,
+      "doc_type_accuracy": "5/5"
+    },
+    "stability": {
+      "scenario": "S01",
+      "runs": 3,
+      "identical": true
+    },
+    "total_seconds": 34.0
+  },
+  "scenarios": [
+    {
+      "id": "S01",
+      "title": "Annual card fee charged twice + late fee despite on-time payment",
+      "language": "en",
+      "planted_gap": "desired_outcome",
+      "gap_status_found": "missing",
+      "gap_detected": true,
+      "expected_issue": "fees_commissions",
+      "issue_found": "fees_commissions",
+      "status_after_first_run": "needs_input",
+      "questions_asked": [
+        "desired_outcome"
+      ],
+      "evidence_counts": {
+        "present": 9,
+        "missing": 1,
+        "uncertain": 0
+      },
+      "observations": [
+        "possible_duplicate_charge",
+        "contract_vs_statement",
+        "late_fee_after_on_time_payment"
+      ],
+      "route": "cbj",
+      "tool_calls": 8,
+      "plan_steps": 14,
+      "replans": 1,
+      "gate": {
+        "report_before_approval": 403,
+        "stale_hash_approve": 409,
+        "approve": 200,
+        "report_after_edit_without_reapproval": 403,
+        "reapprove": 200,
+        "report": 200
+      },
+      "report_verification": {
+        "is_pdf": true,
+        "pages": 10,
+        "contains_case_id": true,
+        "size_bytes": 81881,
+        "valid": true
+      },
+      "references": 10,
+      "traceable_sources": true,
+      "seconds": 13.32
+    },
+    {
+      "id": "S02",
+      "title": "Arabic: duplicated card fee, no complaint to the bank yet",
+      "language": "ar",
+      "planted_gap": "provider_complaint_filed",
+      "gap_status_found": "missing",
+      "gap_detected": true,
+      "expected_issue": "fees_commissions",
+      "issue_found": "fees_commissions",
+      "status_after_first_run": "needs_input",
+      "questions_asked": [
+        "provider_complaint_filed",
+        "provider_response"
+      ],
+      "evidence_counts": {
+        "present": 8,
+        "missing": 2,
+        "uncertain": 0
+      },
+      "observations": [
+        "possible_duplicate_charge",
+        "contract_vs_statement",
+        "late_fee_after_on_time_payment"
+      ],
+      "route": "provider",
+      "tool_calls": 5,
+      "plan_steps": 11,
+      "replans": 0,
+      "gate": {
+        "report_before_approval": 403,
+        "stale_hash_approve": 409,
+        "approve": 200,
+        "report_after_edit_without_reapproval": 403,
+        "reapprove": 200,
+        "report": 200
+      },
+      "report_verification": {
+        "is_pdf": true,
+        "pages": 8,
+        "contains_case_id": true,
+        "size_bytes": 91575,
+        "valid": true
+      },
+      "references": 9,
+      "traceable_sources": true,
+      "seconds": 2.09
+    },
+    {
+      "id": "S03",
+      "title": "Unrecognized card transaction 'last month', no exact date",
+      "language": "en",
+      "planted_gap": "incident_date",
+      "gap_status_found": "uncertain",
+      "gap_detected": true,
+      "expected_issue": "unauthorized_transaction",
+      "issue_found": "unauthorized_transaction",
+      "status_after_first_run": "needs_input",
+      "questions_asked": [
+        "account_reference",
+        "incident_date",
+        "provider_complaint_filed",
+        "provider_response",
+        "statement_of_charge",
+        "report_to_bank_date"
+      ],
+      "evidence_counts": {
+        "present": 4,
+        "missing": 5,
+        "uncertain": 1
+      },
+      "observations": [],
+      "route": "provider",
+      "tool_calls": 3,
+      "plan_steps": 9,
+      "replans": 0,
+      "gate": {
+        "report_before_approval": 403,
+        "stale_hash_approve": 409,
+        "approve": 200,
+        "report_after_edit_without_reapproval": 403,
+        "reapprove": 200,
+        "report": 200
+      },
+      "report_verification": {
+        "is_pdf": true,
+        "pages": 4,
+        "contains_case_id": true,
+        "size_bytes": 57094,
+        "valid": true
+      },
+      "references": 7,
+      "traceable_sources": true,
+      "seconds": 1.4
+    },
+    {
+      "id": "S04",
+      "title": "Arabic: microfinance early-repayment commission; amount not in the contract",
+      "language": "ar",
+      "planted_gap": "disputed_amount",
+      "gap_status_found": "uncertain",
+      "gap_detected": true,
+      "expected_issue": "loan_repayment",
+      "issue_found": "loan_repayment",
+      "status_after_first_run": "needs_input",
+      "questions_asked": [
+        "disputed_amount",
+        "provider_complaint_filed",
+        "provider_response"
+      ],
+      "evidence_counts": {
+        "present": 6,
+        "missing": 0,
+        "uncertain": 3
+      },
+      "observations": [
+        "amount_not_in_documents"
+      ],
+      "route": "provider",
+      "tool_calls": 5,
+      "plan_steps": 11,
+      "replans": 0,
+      "gate": {
+        "report_before_approval": 403,
+        "stale_hash_approve": 409,
+        "approve": 200,
+        "report_after_edit_without_reapproval": 403,
+        "reapprove": 200,
+        "report": 200
+      },
+      "report_verification": {
+        "is_pdf": true,
+        "pages": 6,
+        "contains_case_id": true,
+        "size_bytes": 83225,
+        "valid": true
+      },
+      "references": 10,
+      "traceable_sources": true,
+      "seconds": 1.84
+    },
+    {
+      "id": "S05",
+      "title": "Loan installment increased after an interest-rate change",
+      "language": "en",
+      "planted_gap": "contract_terms",
+      "gap_status_found": "missing",
+      "gap_detected": true,
+      "expected_issue": "interest_rate_change",
+      "issue_found": "interest_rate_change",
+      "status_after_first_run": "needs_input",
+      "questions_asked": [
+        "contract_terms",
+        "change_notification"
+      ],
+      "evidence_counts": {
+        "present": 7,
+        "missing": 2,
+        "uncertain": 0
+      },
+      "observations": [],
+      "route": "cbj",
+      "tool_calls": 4,
+      "plan_steps": 10,
+      "replans": 0,
+      "gate": {
+        "report_before_approval": 403,
+        "stale_hash_approve": 409,
+        "approve": 200,
+        "report_after_edit_without_reapproval": 403,
+        "reapprove": 200,
+        "report": 200
+      },
+      "report_verification": {
+        "is_pdf": true,
+        "pages": 5,
+        "contains_case_id": true,
+        "size_bytes": 60650,
+        "valid": true
+      },
+      "references": 9,
+      "traceable_sources": true,
+      "seconds": 1.38
+    },
+    {
+      "id": "S06",
+      "title": "Complaint lodged only days ago — response period not over",
+      "language": "en",
+      "planted_gap": "provider_response",
+      "gap_status_found": "uncertain",
+      "gap_detected": true,
+      "expected_issue": "fees_commissions",
+      "issue_found": "fees_commissions",
+      "status_after_first_run": "needs_input",
+      "questions_asked": [
+        "provider_response",
+        "contract_terms",
+        "statement_of_charge"
+      ],
+      "evidence_counts": {
+        "present": 7,
+        "missing": 2,
+        "uncertain": 1
+      },
+      "observations": [],
+      "route": "provider_followup",
+      "tool_calls": 4,
+      "plan_steps": 10,
+      "replans": 0,
+      "gate": {
+        "report_before_approval": 403,
+        "stale_hash_approve": 409,
+        "approve": 200,
+        "report_after_edit_without_reapproval": 403,
+        "reapprove": 200,
+        "report": 200
+      },
+      "report_verification": {
+        "is_pdf": true,
+        "pages": 5,
+        "contains_case_id": true,
+        "size_bytes": 60737,
+        "valid": true
+      },
+      "references": 10,
+      "traceable_sources": true,
+      "seconds": 1.38
+    },
+    {
+      "id": "S07",
+      "title": "Bank refuses to give account statements — bank not named",
+      "language": "en",
+      "planted_gap": "provider_identified",
+      "gap_status_found": "uncertain",
+      "gap_detected": true,
+      "expected_issue": "account_services",
+      "issue_found": "account_services",
+      "status_after_first_run": "needs_input",
+      "questions_asked": [
+        "provider_identified"
+      ],
+      "evidence_counts": {
+        "present": 6,
+        "missing": 0,
+        "uncertain": 1
+      },
+      "observations": [],
+      "route": "cbj",
+      "tool_calls": 4,
+      "plan_steps": 10,
+      "replans": 0,
+      "gate": {
+        "report_before_approval": 403,
+        "stale_hash_approve": 409,
+        "approve": 200,
+        "report_after_edit_without_reapproval": 403,
+        "reapprove": 200,
+        "report": 200
+      },
+      "report_verification": {
+        "is_pdf": true,
+        "pages": 5,
+        "contains_case_id": true,
+        "size_bytes": 60554,
+        "valid": true
+      },
+      "references": 10,
+      "traceable_sources": true,
+      "seconds": 1.35
+    },
+    {
+      "id": "S08",
+      "title": "Arabic: failed e-wallet transfer, amount not stated",
+      "language": "ar",
+      "planted_gap": "disputed_amount",
+      "gap_status_found": "missing",
+      "gap_detected": true,
+      "expected_issue": "e_wallet_payment",
+      "issue_found": "e_wallet_payment",
+      "status_after_first_run": "needs_input",
+      "questions_asked": [
+        "account_reference",
+        "disputed_amount",
+        "provider_complaint_filed",
+        "provider_response"
+      ],
+      "evidence_counts": {
+        "present": 4,
+        "missing": 4,
+        "uncertain": 0
+      },
+      "observations": [],
+      "route": "provider",
+      "tool_calls": 2,
+      "plan_steps": 8,
+      "replans": 0,
+      "gate": {
+        "report_before_approval": 403,
+        "stale_hash_approve": 409,
+        "approve": 200,
+        "report_after_edit_without_reapproval": 403,
+        "reapprove": 200,
+        "report": 200
+      },
+      "report_verification": {
+        "is_pdf": true,
+        "pages": 4,
+        "contains_case_id": true,
+        "size_bytes": 73191,
+        "valid": true
+      },
+      "references": 5,
+      "traceable_sources": true,
+      "seconds": 1.28
+    },
+    {
+      "id": "S09",
+      "title": "Fee dispute with an unreadable (blank) scanned document",
+      "language": "en",
+      "planted_gap": "doc_readable",
+      "gap_status_found": "uncertain",
+      "gap_detected": true,
+      "expected_issue": "fees_commissions",
+      "issue_found": "fees_commissions",
+      "status_after_first_run": "needs_input",
+      "questions_asked": [
+        "provider_response",
+        "contract_terms",
+        "statement_of_charge",
+        "doc_readable:D4A3AC7"
+      ],
+      "evidence_counts": {
+        "present": 7,
+        "missing": 2,
+        "uncertain": 2
+      },
+      "observations": [],
+      "route": "cbj",
+      "tool_calls": 4,
+      "plan_steps": 10,
+      "replans": 1,
+      "gate": {
+        "report_before_approval": 403,
+        "stale_hash_approve": 409,
+        "approve": 200,
+        "report_after_edit_without_reapproval": 403,
+        "reapprove": 200,
+        "report": 200
+      },
+      "report_verification": {
+        "is_pdf": true,
+        "pages": 5,
+        "contains_case_id": true,
+        "size_bytes": 60841,
+        "valid": true
+      },
+      "references": 9,
+      "traceable_sources": true,
+      "seconds": 1.93
+    },
+    {
+      "id": "S10",
+      "title": "Says they complained at the branch but has no reference number",
+      "language": "en",
+      "planted_gap": "provider_complaint_filed",
+      "gap_status_found": "uncertain",
+      "gap_detected": true,
+      "expected_issue": "fees_commissions",
+      "issue_found": "fees_commissions",
+      "status_after_first_run": "needs_input",
+      "questions_asked": [
+        "provider_complaint_filed",
+        "provider_response",
+        "contract_terms"
+      ],
+      "evidence_counts": {
+        "present": 7,
+        "missing": 2,
+        "uncertain": 1
+      },
+      "observations": [
+        "possible_duplicate_charge",
+        "late_fee_after_on_time_payment"
+      ],
+      "route": "provider",
+      "tool_calls": 4,
+      "plan_steps": 10,
+      "replans": 0,
+      "gate": {
+        "report_before_approval": 403,
+        "stale_hash_approve": 409,
+        "approve": 200,
+        "report_after_edit_without_reapproval": 403,
+        "reapprove": 200,
+        "report": 200
+      },
+      "report_verification": {
+        "is_pdf": true,
+        "pages": 7,
+        "contains_case_id": true,
+        "size_bytes": 69144,
+        "valid": true
+      },
+      "references": 9,
+      "traceable_sources": true,
+      "seconds": 1.59
+    }
+  ]
+}

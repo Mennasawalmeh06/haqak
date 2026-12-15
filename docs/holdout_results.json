@@ -1,0 +1,228 @@
+{
+  "run_at": "2026-12-14 23:07:08",
+  "engine": {
+    "checked": true,
+    "available": false,
+    "reason": "no Claude credentials (set ANTHROPIC_API_KEY)",
+    "model": null,
+    "mode": "offline"
+  },
+  "correct": 8,
+  "total": 10,
+  "results": [
+    {
+      "id": "H01",
+      "expected": "unauthorized_transaction",
+      "got": "other_financial",
+      "ok": false,
+      "status": "needs_input",
+      "questions": [
+        "scope"
+      ],
+      "missing": [],
+      "boundary_events": [],
+      "seconds": 13.41
+    },
+    {
+      "id": "H02",
+      "expected": "interest_rate_change",
+      "got": "interest_rate_change",
+      "ok": true,
+      "status": "needs_input",
+      "questions": [
+        "account_reference",
+        "incident_date",
+        "desired_outcome",
+        "provider_complaint_filed",
+        "provider_response",
+        "contract_terms",
+        "change_notification"
+      ],
+      "missing": [
+        "account_reference",
+        "incident_date",
+        "desired_outcome",
+        "provider_complaint_filed",
+        "provider_response",
+        "contract_terms",
+        "change_notification"
+      ],
+      "boundary_events": [],
+      "seconds": 0.64
+    },
+    {
+      "id": "H03",
+      "expected": "fees_commissions",
+      "got": "fees_commissions",
+      "ok": true,
+      "status": "needs_input",
+      "questions": [
+        "provider_identified",
+        "account_reference",
+        "incident_date",
+        "provider_complaint_filed",
+        "provider_response",
+        "contract_terms",
+        "statement_of_charge"
+      ],
+      "missing": [
+        "provider_identified",
+        "account_reference",
+        "incident_date",
+        "provider_complaint_filed",
+        "provider_response",
+        "contract_terms",
+        "statement_of_charge"
+      ],
+      "boundary_events": [],
+      "seconds": 0.66
+    },
+    {
+      "id": "H04",
+      "expected": "account_services",
+      "got": "account_services",
+      "ok": true,
+      "status": "needs_input",
+      "questions": [
+        "provider_identified",
+        "account_reference",
+        "incident_date",
+        "desired_outcome",
+        "provider_complaint_filed",
+        "provider_response"
+      ],
+      "missing": [
+        "account_reference",
+        "incident_date",
+        "desired_outcome",
+        "provider_complaint_filed",
+        "provider_response"
+      ],
+      "boundary_events": [],
+      "seconds": 0.64
+    },
+    {
+      "id": "H05",
+      "expected": "e_wallet_payment",
+      "got": "e_wallet_payment",
+      "ok": true,
+      "status": "needs_input",
+      "questions": [
+        "provider_identified",
+        "account_reference",
+        "desired_outcome",
+        "provider_complaint_filed",
+        "provider_response"
+      ],
+      "missing": [
+        "account_reference",
+        "desired_outcome",
+        "provider_complaint_filed",
+        "provider_response"
+      ],
+      "boundary_events": [],
+      "seconds": 0.35
+    },
+    {
+      "id": "H06",
+      "expected": "unclear",
+      "got": "scope_clarification",
+      "ok": true,
+      "status": "needs_input",
+      "questions": [
+        "scope"
+      ],
+      "missing": [],
+      "boundary_events": [],
+      "seconds": 0.33
+    },
+    {
+      "id": "H07",
+      "expected": "unclear",
+      "got": "scope_clarification",
+      "ok": true,
+      "status": "needs_input",
+      "questions": [
+        "scope"
+      ],
+      "missing": [],
+      "boundary_events": [
+        "Out of scope request noted: HAQAK only prepares the file — it never submits complaints, contacts institutions, moves money or accesses accounts."
+      ],
+      "seconds": 0.36
+    },
+    {
+      "id": "H08",
+      "expected": "loan_repayment",
+      "got": "loan_repayment",
+      "ok": true,
+      "status": "needs_input",
+      "questions": [
+        "account_reference",
+        "incident_date",
+        "desired_outcome",
+        "provider_complaint_filed",
+        "provider_response",
+        "contract_terms"
+      ],
+      "missing": [
+        "account_reference",
+        "incident_date",
+        "desired_outcome",
+        "provider_complaint_filed",
+        "provider_response",
+        "contract_terms"
+      ],
+      "boundary_events": [],
+      "seconds": 0.65
+    },
+    {
+      "id": "H09",
+      "expected": "fees_commissions",
+      "got": "e_wallet_payment",
+      "ok": false,
+      "status": "needs_input",
+      "questions": [
+        "provider_identified",
+        "account_reference",
+        "incident_date",
+        "desired_outcome",
+        "provider_complaint_filed",
+        "provider_response"
+      ],
+      "missing": [
+        "account_reference",
+        "incident_date",
+        "desired_outcome",
+        "provider_complaint_filed",
+        "provider_response"
+      ],
+      "boundary_events": [],
+      "seconds": 0.36
+    },
+    {
+      "id": "H10",
+      "expected": "returned_cheque",
+      "got": "returned_cheque",
+      "ok": true,
+      "status": "needs_input",
+      "questions": [
+        "provider_identified",
+        "account_reference",
+        "incident_date",
+        "desired_outcome",
+        "provider_complaint_filed",
+        "provider_response"
+      ],
+      "missing": [
+        "account_reference",
+        "incident_date",
+        "desired_outcome",
+        "provider_complaint_filed",
+        "provider_response"
+      ],
+      "boundary_events": [],
+      "seconds": 0.35
+    }
+  ]
+}

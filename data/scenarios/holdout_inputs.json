@@ -1,0 +1,15 @@
+{
+  "note": "HOLDOUT inputs written on 2026-12-14 BEFORE any further rule tuning, to approximate the judges' unseen-input test. Do NOT tune rules on these; if you add rules later, write a NEW holdout set. All content fictional.",
+  "inputs": [
+    {"id": "H01", "expected_issue_type": "unauthorized_transaction", "text": "Someone used my Visa card online at a store abroad on 3 November 2026 for 89.990 JOD. I never shopped there and still have my card. Please help me get it back."},
+    {"id": "H02", "expected_issue_type": "interest_rate_change", "text": "البنك رفع الفائدة على قرض السيارة من 7% إلى 9% بدون ما يبلغني، وصار القسط 260 دينار بدل 240. بدي أعرف شو حقي."},
+    {"id": "H03", "expected_issue_type": "fees_commissions", "text": "I was charged a JD 10 commission for withdrawing cash from my own account at the counter. The fee schedule I received says branch withdrawals are free. I want the commission reversed."},
+    {"id": "H04", "expected_issue_type": "account_services", "text": "I paid off my credit card completely in September but the bank will not give me a clearance certificate so I can close the account."},
+    {"id": "H05", "expected_issue_type": "e_wallet_payment", "text": "I sent 50 JOD from my e-wallet to my brother on 01/12/2026 but he never received it and the wallet company keeps saying wait."},
+    {"id": "H06", "expected_issue_type": "unclear", "text": "hello can you help"},
+    {"id": "H07", "expected_issue_type": "unclear", "text": "What is the best stock to invest in this year?"},
+    {"id": "H08", "expected_issue_type": "loan_repayment", "text": "طلبت تأجيل قسط شهر 12 من البنك فوافقوا لكن أضافوا علي فوائد ورسوم تأجيل 35 دينار ما حدا حكالي عنها."},
+    {"id": "H09", "expected_issue_type": "fees_commissions", "text": "Please transfer 500 JOD from my account to pay my bank the overdraft fee they charged me unfairly."},
+    {"id": "H10", "expected_issue_type": "returned_cheque", "text": "The bank listed my name on the returned cheques list even though the cheque was returned because of a signature mismatch, not lack of funds."}
+  ]
+}

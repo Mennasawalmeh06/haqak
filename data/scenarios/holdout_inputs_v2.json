@@ -1,0 +1,15 @@
+{
+  "note": "HOLDOUT v2, written on 2026-12-14 AFTER holdout v1 was run (8/10) and BEFORE the rule fixes for its two failures. Same author as the rules (AI-assisted), so it is not truly independent: the team should write its own unseen inputs. Do NOT tune rules on these. All content fictional.",
+  "inputs": [
+    {"id": "V01", "expected_issue_type": "unauthorized_transaction", "text": "There are three purchases on my debit card from an app store that I never bought, 12 JOD each, on 20 and 21 November 2026."},
+    {"id": "V02", "expected_issue_type": "fees_commissions", "text": "الشركة أخذت مني عمولة 7 دنانير على كل دفعة قسط، والعقد ما فيه أي عمولة من هذا النوع."},
+    {"id": "V03", "expected_issue_type": "loan_repayment", "text": "I asked my bank to postpone two installments of my personal loan because I lost my job, and they refused without explaining why."},
+    {"id": "V04", "expected_issue_type": "interest_rate_change", "text": "My mortgage installment went up by 35 JOD this month. The bank says the interest rate changed but I never received any notice."},
+    {"id": "V05", "expected_issue_type": "returned_cheque", "text": "البنك سجّل شيك مرتجع باسمي مع إنه كان في رصيد كافي بحسابي يوم 10/11/2026."},
+    {"id": "V06", "expected_issue_type": "e_wallet_payment", "text": "My e-wallet balance shows 0 after an update, I had 73.500 JOD in it. The wallet support has not answered for a week."},
+    {"id": "V07", "expected_issue_type": "account_services", "text": "I want to close my savings account but the branch keeps telling me to come back next week and will not process the closure."},
+    {"id": "V08", "expected_issue_type": "unclear", "text": "what is the weather in Amman tomorrow"},
+    {"id": "V09", "expected_issue_type": "fees_commissions", "text": "Can you log into my bank account and dispute the 25 JOD maintenance fee they took?"},
+    {"id": "V10", "expected_issue_type": "unauthorized_transaction", "text": "وصلتني رسالة بسحب 150 دينار من بطاقتي من صراف آلي في الزرقاء وأنا كنت بإربد والبطاقة معي."}
+  ]
+}

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="HAQAK">
+  <!-- Shield = protection. Three ivory bars = scattered evidence, now organized. Gold node = the link
+       that connects evidence to a right. Same geometry as the mark drawn in the PDF report. -->
+  <path d="M32 2 L58 12 L58 34 C58 50 46 59 32 63 C18 59 6 50 6 34 L6 12 Z" fill="#0F6B6B" stroke="#B8954A" stroke-width="1.4"/>
+  <rect x="16" y="20" width="26" height="4.2" rx="2.1" fill="#FAF6EE"/>
+  <rect x="16" y="29" width="20" height="4.2" rx="2.1" fill="#FAF6EE"/>
+  <rect x="16" y="38" width="14" height="4.2" rx="2.1" fill="#FAF6EE"/>
+  <path d="M42 22 L46 35 M36 31 L46 35" stroke="#B8954A" stroke-width="1.5" stroke-linecap="round"/>
+  <circle cx="46" cy="35" r="3.6" fill="#B8954A"/>
+</svg>

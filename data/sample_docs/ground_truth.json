@@ -1,0 +1,40 @@
+{
+  "note": "Hand-written ground truth for the 5 fictional sample documents (what a careful human reads on each page). Used by scripts/evaluate.py to measure extraction accuracy. Amounts are in JOD; negative = credit.",
+  "documents": {
+    "01_card_statement_fictional.pdf": {
+      "doc_type": "account_statement",
+      "dates": ["2026-03-01", "2026-03-31", "2026-03-20", "2026-03-02", "2026-03-05", "2026-03-09", "2026-03-18", "2026-03-21"],
+      "amounts": ["2000.000", "45.000", "45.000", "62.350", "-320.000", "15.000", "410.000", "257.350", "25.000"],
+      "references": ["STM-2026-0331", "TRX-2026-770001", "TRX-2026-770214", "TRX-2026-771090", "TRX-2026-778120", "TRX-2026-779555"],
+      "fees": ["45.000", "45.000", "15.000"]
+    },
+    "02_card_terms_fictional.pdf": {
+      "doc_type": "contract",
+      "dates": ["2025-01-15"],
+      "amounts": ["45.000", "15.000"],
+      "references": ["CON-2025-118802"],
+      "fees": ["45.000", "15.000"]
+    },
+    "03_bank_response_letter_fictional.pdf": {
+      "doc_type": "provider_response",
+      "dates": ["2026-04-09", "2026-03-25", "2026-03-21"],
+      "amounts": ["15.000"],
+      "references": ["CMP-2026-00417"],
+      "fees": ["15.000"]
+    },
+    "04_scanned_payment_receipt_fictional.pdf": {
+      "doc_type": "receipt",
+      "dates": ["2026-03-18"],
+      "amounts": ["320.000"],
+      "references": ["RCP-2026-55810", "TRX-2026-778120"],
+      "fees": []
+    },
+    "05_microfinance_contract_ar_fictional.pdf": {
+      "doc_type": "contract",
+      "dates": ["2025-09-10"],
+      "amounts": ["1500.000", "72.000", "5.000"],
+      "references": ["MF-2025-30917"],
+      "fees": ["5.000"]
+    }
+  }
+}

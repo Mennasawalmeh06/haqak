@@ -1,0 +1,56 @@
+# Python / virtual envs
+.venv/
+.venv*/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Secrets (keep .env.example)
+.env
+.env.*
+!.env.example
+
+# Runtime data / local output
+storage/
+backups/
+demo_storage/
+e2e_output/
+SUBMISSION_READY/
+*.log
+*.zip
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*~
+
+# Internal team / judge-prep files (kept locally, not published)
+RoboCraft_2.0.0_Guide_Phase Two.pdf
+STATUS_REPORT.md
+TEAM_HANDOVER/
+TEAM_OWNERSHIP.md
+docs/00_START_HERE.md
+docs/JUDGING_STRATEGY.md
+docs/JUDGE_QUESTION_BANK.md
+docs/JUDGE_QA.md
+docs/DEMO_SCRIPT.md
+docs/DEMO_VIDEO_SCRIPT.md
+docs/DISQUALIFICATION_CHECKLIST.md
+docs/FINAL_CHECKLIST.md
+docs/SUBMISSION_CHECKLIST.md
+docs/COMPETITION_REQUIREMENTS_MATRIX.md
+docs/PROGRESS.md
+docs/TEAM_CONTRIBUTION_LOG.md
+docs/TEAM_ENGINEERING_HANDBOOK.md
+docs/TEAM_REVIEW_CHECKLIST.md
+docs/member_guides/
+
+# Local assistant config (not published)
+CLAUDE.md
+.claude/

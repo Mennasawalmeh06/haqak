@@ -1,0 +1,79 @@
+{
+  "retrieved_on": "2026-12-14",
+  "note": "Snapshots of official, publicly available Central Bank of Jordan (CBJ) pages. Re-download with: python scripts/fetch_sources.py. Only the main content area of each HTML page is indexed (site navigation is stripped).",
+  "sources": [
+    {
+      "id": "cbj_fcp_report_2024",
+      "file": "cbj_fcp_report_2024.pdf",
+      "type": "pdf",
+      "title": "CBJ — Financial Consumer Protection Report 2024",
+      "title_ar": "البنك المركزي الأردني — تقرير حماية المستهلك المالي 2024",
+      "url": "https://www.cbj.gov.jo/ebv4.0/root_storage/en/eb_list_page/financial_consumer_protection_report_%282024%29.pdf",
+      "printed_page_offset": 1
+    },
+    {
+      "id": "cbj_faq",
+      "file": "cbj_faq.html",
+      "type": "html",
+      "title": "CBJ — Frequently Asked Financial Consumer Questions",
+      "title_ar": "البنك المركزي الأردني — الأسئلة الشائعة للمستهلك المالي",
+      "url": "https://www.cbj.gov.jo/EN/Pages/Frequently_asked_financial_consumer_questions",
+      "start_marker": "1- Can the bank refuse",
+      "end_marker": "Financial Consumer Protection\n Frequently asked",
+      "split": "faq"
+    },
+    {
+      "id": "cbj_rights_responsibilities",
+      "file": "cbj_rights_responsibilities.html",
+      "type": "html",
+      "title": "CBJ — Rights & Responsibilities of the Customer",
+      "title_ar": "البنك المركزي الأردني — حقوق ومسؤوليات العميل",
+      "url": "https://www.cbj.gov.jo/EN/Pages/Rights__Responsibilities_of_the_Customer",
+      "start_marker": "First: Consumer’s Rights",
+      "end_marker": "Financial Consumer Protection\n Frequently asked",
+      "split": "paragraph"
+    },
+    {
+      "id": "cbj_fcp_at_a_glance",
+      "file": "cbj_fcp_at_a_glance.html",
+      "type": "html",
+      "title": "CBJ — Financial Consumer Protection at a Glance",
+      "title_ar": "البنك المركزي الأردني — حماية المستهلك المالي في سطور",
+      "url": "https://www.cbj.gov.jo/EN/Pages/Financial_Consumer_Protection_at_a_Glance",
+      "start_marker": "Financial Consumer protection is defined",
+      "end_marker": "Financial Consumer Protection\n Frequently asked",
+      "split": "paragraph"
+    },
+    {
+      "id": "cbj_complaints_report_list",
+      "file": "cbj_complaints_report_list.html",
+      "type": "html",
+      "title": "CBJ — Consumers’ Complaints Report",
+      "title_ar": "البنك المركزي الأردني — تقرير شكاوى المستهلكين",
+      "url": "https://www.cbj.gov.jo/EN/List/Consumers%E2%80%99_Complaints_Report",
+      "start_marker": "Consumers’ Complaints Report of Banks",
+      "end_marker": "please select from the list below",
+      "split": "paragraph"
+    },
+    {
+      "id": "cbj_complaint_page",
+      "file": "cbj_complaint_page.html",
+      "type": "html",
+      "title": "CBJ — Complaint (Financial Consumer Protection)",
+      "title_ar": "البنك المركزي الأردني — الشكاوى",
+      "url": "https://www.cbj.gov.jo/EN/Pages/Complaint",
+      "start_marker": "In the framework of dedicating",
+      "end_marker": "Financial Consumer Protection\n Frequently asked",
+      "split": "paragraph"
+    },
+    {
+      "id": "cbj_fcp_list",
+      "file": "cbj_fcp_list.html",
+      "type": "html",
+      "title": "CBJ — Financial Consumer Protection (section index)",
+      "title_ar": "البنك المركزي الأردني — حماية المستهلك المالي",
+      "url": "https://www.cbj.gov.jo/EN/List/Financial_consumer_protection",
+      "index_only": true
+    }
+  ]
+}
