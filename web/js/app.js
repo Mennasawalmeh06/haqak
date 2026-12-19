@@ -407,7 +407,7 @@ function renderMain() {
   $$("#stepCard #rerun").forEach(b => b.onclick = async () => { try { b.disabled = true; await post(`/api/cases/${c.id}/run`); S.lastSig = ""; } catch (e) { b.disabled = false; toast(e.message, "error"); } });
   if (c.status === "needs_input") wireQuestions(c);
   if (["awaiting_approval", "returned_for_edit"].includes(c.status)) wireApproval(c);
-  if (["approved", "report_ready"].includes(c.status)) wireReport(c);
+  if (["approved", "report_ready"].includes(c.status)) { wireReport(c); wireFollowup(c); }
   $$("[data-goto]").forEach(a => a.onclick = (e) => { e.preventDefault(); S.tab = a.dataset.goto; renderMain(); $("#details")?.scrollIntoView({ behavior: "smooth" }); });
   if (!tabs.length) return;
   ({ debate: tabDebate, evidence: tabEvidence, checklist: tabChecklist, timeline: tabTimeline, refs: tabRefs, draft: tabDraft })[S.tab](c);
@@ -502,7 +502,49 @@ function reportStep(c) {
         : `<button class="btn btn-gold btn-lg" id="genRep" type="button">⎙ ${t("gen_report")}</button>
            <div><button class="btn btn-ghost btn-sm" id="ret" type="button" style="margin-top:12px">${t("ret")}</button></div>`}</div>
       <div>${approvedBlock(c)}</div>
-    </div></section>`;
+    </div></section>${r ? followupBlock(c) : ""}`;
+}
+// ------------------------------------------------------------------ follow-up agent (after the report)
+function followupBlock(c) {
+  const f = c.followup, L = lang === "ar" ? "ar" : "en";
+  const fmt = (d) => d ? d.split("-").reverse().join("/") : "";
+  const today = new Date(); const iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+  const head = `<div class="rcard-h">${icon("followup")} ${t("fu_title")}</div>`;
+  if (!f) return `<section class="card fu" id="fu">${head}<p class="muted">${t("fu_intro")}</p>
+    <div class="fu-form"><label>${t("fu_date")}<input class="field" type="date" id="fuDate" value="${iso}" max="${iso}"></label>
+      <label>${t("fu_ref")}<input class="field ltr" id="fuRef" placeholder="CMP-2026-…"></label>
+      <button class="btn btn-primary" id="fuStart" type="button">${t("fu_start")}</button></div></section>`;
+  let body;
+  if (f.submitted_to === "provider") {
+    const pct = Math.max(0, Math.min(100, Math.round(100 * f.days_since / 30)));
+    body = `<div class="fu-top"><div class="fu-big ${f.deadline_passed ? "late" : ""}">${f.deadline_passed ? `<b>${t("fu_overdue")}</b>` : `<b class="num">${f.days_left}</b><span>${t("fu_days_left")}</span>`}</div>
+      <div class="fu-line"><div class="fu-bar"><i style="width:${pct}%"></i></div>
+        <div class="row wrap small"><span>${t("fu_submitted")}: <b class="num">${fmt(f.submitted_on)}</b></span><span class="grow"></span><span>${t("fu_deadline")}: <b class="num">${fmt(f.deadline)}</b></span></div>
+        <div class="tiny muted">${t("fu_basis")}${f.basis ? ` <span class="chip pv-official_source">${esc(f.basis.locator)}</span>` : ""}</div></div></div>
+      ${f.escalation ? "" : `<div class="fu-acts"><textarea class="field" id="fuReply" rows="2" dir="auto" placeholder="${esc(t("fu_reply_ph"))}"></textarea>
+        <div class="row wrap" style="gap:8px"><button class="btn btn-ghost" data-esc="not_convinced" type="button">${t("fu_not_conv")}</button>
+        <button class="btn btn-ghost" data-esc="no_response" type="button">${t("fu_no_resp")}</button></div></div>`}`;
+  } else {
+    body = `<p class="small">${t("fu_cbj")}</p><div class="small">${t("fu_submitted")}: <b class="num">${fmt(f.submitted_on)}</b> · ${t("fu_reminder")}: <b class="num">${fmt(f.reminder)}</b></div>`;
+  }
+  const letter = f.escalation ? `<div class="fu-letter"><div class="row"><b class="grow">${t("fu_letter")}</b><button class="btn btn-ghost btn-sm" id="fuCopy" type="button">${t("fu_copy")}</button></div>
+      <div class="fu-subj" dir="auto">${esc(f.escalation.subject)}</div><pre dir="auto">${esc(f.escalation.body)}</pre></div>` : "";
+  return `<section class="card fu" id="fu">${head}${body}
+    <a class="btn btn-ghost btn-sm" href="/api/cases/${esc(c.id)}/followup.ics" style="margin-top:10px">${icon("followup")} ${t("fu_ics")}</a>${letter}</section>`;
+}
+function wireFollowup(c) {
+  $("#fuStart") && ($("#fuStart").onclick = async () => {
+    try { S.case = await post(`/api/cases/${c.id}/followup`, { submitted_on: $("#fuDate").value, reference: $("#fuRef").value }); S.lastSig = ""; renderCase(true); $("#fu")?.scrollIntoView({ behavior: "smooth" }); }
+    catch (e) { toast(e.message, "error"); }
+  });
+  $$("[data-esc]").forEach(b => b.onclick = async () => {
+    try { S.case = await post(`/api/cases/${c.id}/followup/escalate`, { reason: b.dataset.esc, provider_reply: $("#fuReply")?.value || "" }); S.lastSig = ""; renderCase(true); $("#fu")?.scrollIntoView({ behavior: "smooth" }); }
+    catch (e) { toast(e.message, "error"); S.lastSig = ""; }
+  });
+  $("#fuCopy") && ($("#fuCopy").onclick = async () => {
+    const f = c.followup.escalation;
+    try { await navigator.clipboard.writeText(f.subject + "\n\n" + f.body); toast(t("fu_copied")); } catch (e) { /* clipboard blocked */ }
+  });
 }
 function approvedBlock(c) {
   const a = c.approval || {};

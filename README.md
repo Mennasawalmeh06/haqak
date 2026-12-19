@@ -3,7 +3,7 @@
 <div dir="rtl">
 
 
-> **New — multi-agent upgrade:** 9 cooperating agents with a live Agents board, a Financial Auditor
+> **New — multi-agent upgrade:** 10 cooperating agents with a live Agents board, a Financial Auditor
 > ("how much are you owed?"), a Bank's Advocate vs Defender debate scored by a Judge, a Privacy Guard,
 > free AI providers (Gemini / Groq) with automatic fallback, and an MCP server.
 > See [docs/MULTI_AGENT.md](docs/MULTI_AGENT.md).

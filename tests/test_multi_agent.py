@@ -86,3 +86,35 @@ def test_judge_rejects_invented_citations():
     assert debate._judge(["F99"], "document", cat)[0] == "conceded"   # citation that does not exist
     assert debate._judge(["F2"], "document", cat)[0] == "partial"     # user's word only
     assert debate._judge(["F1", "F99"], "document", cat)[:2] == ("rebutted", ["F1"])
+
+
+def test_report_annex_and_followup(client):
+    from conftest import wait
+    c = client.post("/api/demo/scenarios/S02").json()
+    c = wait(client, c["id"])
+    if c["status"] == "needs_input":
+        ans = {q["id"]: {"status": "provided", "value": "Refund of the duplicate JOD 45"} for q in c["questions"]}
+        client.post(f"/api/cases/{c['id']}/answers", json={"answers": ans})
+        c = wait(client, c["id"])
+    assert c["status"] == "awaiting_approval"
+    r = client.post(f"/api/cases/{c['id']}/approve", json={"content_hash": c["current_hash"], "confirm": True})
+    assert r.status_code == 200, r.text
+    r = client.post(f"/api/cases/{c['id']}/report")
+    assert r.status_code == 200, r.text
+    rep = r.json()["report"]
+    assert rep["verification"]["valid"] and rep["verification"]["evidence_pages"] >= 1
+    # follow-up: provider route -> 30-day deadline from CBJ FAQ Q8 (HAQAK_TODAY=2026-12-14 in tests)
+    r = client.post(f"/api/cases/{c['id']}/followup", json={"submitted_on": "2026-12-01", "reference": "CMP-1"})
+    f = r.json()["followup"]
+    assert f["submitted_to"] == "provider" and f["deadline"] == "2026-12-31" and f["days_left"] == 17
+    # too early: the agent refuses a "no response" escalation
+    r = client.post(f"/api/cases/{c['id']}/followup/escalate", json={"reason": "no_response"})
+    assert r.status_code == 409
+    # not convinced: allowed any time
+    r = client.post(f"/api/cases/{c['id']}/followup/escalate", json={"reason": "not_convinced", "provider_reply": "fee is correct"})
+    esc = r.json()["followup"]["escalation"]
+    assert "CMP-1" in esc["subject"] and "60.000" in esc["body"] or "45.000" in esc["body"]
+    ics = client.get(f"/api/cases/{c['id']}/followup.ics")
+    assert ics.status_code == 200 and "DTSTART;VALUE=DATE:20261231" in ics.text
+    r = client.post(f"/api/cases/{c['id']}/followup", json={"submitted_on": "2099-01-01"})
+    assert r.status_code == 400

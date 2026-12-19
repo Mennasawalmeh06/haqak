@@ -52,6 +52,9 @@ def public(case: dict) -> dict:
         c["report"].pop("path", None)
     c["running"] = engine.is_running(case["id"])
     c["current_hash"] = content_hash(case) if case.get("draft") else None
+    if case.get("followup"):
+        from haqak.agent.followup import state
+        c["followup"] = state(case)
     return c
 
 

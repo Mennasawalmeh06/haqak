@@ -72,7 +72,7 @@ def run_agent(case_id: str) -> None:
         case["status"] = "running"
         case.update(plan=[], facts=[], evidence=None, observations=[], timeline=[], retrievals=[], references=[],
                     questions=[], draft=None, approval=None, report=None, clarification_done=False,
-                    audit=None, debate=None)
+                    audit=None, debate=None, followup=None)
         for d in case["documents"]:
             d["extraction"] = None
         emit(case, "phase", "Agent started", "بدأ الوكيل", {"llm": llm.status()})

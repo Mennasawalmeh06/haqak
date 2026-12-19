@@ -70,7 +70,7 @@
     <div><b class="num">4,800</b><i></i><span data-i18n="f1"></span></div>
     <div><b class="num">117,730</b><i></i><span data-i18n="f2"></span></div>
     <div><b class="num">30</b><i></i><span data-i18n="f3"></span></div>
-    <div><b class="num">9</b><i></i><span data-i18n="f4"></span></div>
+    <div><b class="num">10</b><i></i><span data-i18n="f4"></span></div>
   </div>
   <p class="x-src" data-i18n="f_src"></p>
 </section>
@@ -182,7 +182,7 @@ const T = {
     s3: "فريق الوكلاء يعمل", s3p: "قراءة، بحث في نصوص البنك المركزي، إعادة حساب، ومناظرة مع محامي البنك. تشاهد كل ذلك مباشرة.",
     s4: "أجب عمّا ينقص", s4p: "يسألك فقط عمّا يقوّي ملفك، ولا يخترع الإجابات.",
     s5: "راجع ووافق", s5p: "تراجع الحقائق والمسودة وتعدّلها، ثم توافق صراحةً. لا شيء يُنشأ قبل ذلك.",
-    s6: "نزّل ملفك", s6p: "تقرير PDF ثنائي اللغة بعد موافقتك، يُتحقق منه آلياً.",
+    s6: "نزّل ملفك وتابعه", s6p: "تقرير PDF مع صفحات الأدلة مظلّلة، ثم وكيل المتابعة يعدّ مهلة الـ30 يوماً ويجهّز التصعيد للبنك المركزي إن لزم.",
     deb_eyebrow: "اختبار الشكوى", deb_h: "قبل أن يعترض البنك، نعترض نحن",
     deb_p: "وكيل يلعب دور البنك ويحاول رفض شكواك. وكيل آخر يرد بالأدلة. والحَكَم يقيس قوة الملف — فتعرف نقاط ضعفك قبل أن تقدّم شكواك.",
     deb_t1: "كل رد يجب أن يستشهد بمستند أو نص رسمي", deb_t2: "الاستشهاد غير الموجود يُرفض تلقائياً", deb_t3: "ردود جاهزة تُرفق بشكواك",
@@ -191,7 +191,7 @@ const T = {
     c2: "الكشف يُظهر نفس الوصف ونفس المبلغ مرتين، وشروط البطاقة تنص على أن الرسم يُستوفى مرة واحدة سنوياً.",
     c2s: "كشف البطاقة · شروط البطاقة", c3: "مردود بالأدلة",
     meter: "قوة الشكوى", chat_cap: "مثال من الحالة التجريبية S01",
-    team_eyebrow: "الفريق", team_h: "تسعة وكلاء، لكل واحد دور واضح",
+    team_eyebrow: "الفريق", team_h: "عشرة وكلاء، لكل واحد دور واضح",
     trust_eyebrow: "الثقة والخصوصية", trust_h: "صادق بشأن ما يعرفه وما لا يعرفه",
     t1: "لكل ادعاء مصدر", t1p: "نميّز بين النص الرسمي، وأقوالك، والحقائق المستخرجة، وتفسيرات النظام.",
     t2: "بوابة موافقة حقيقية", t2p: "الخادم يرفض إنشاء التقرير دون موافقتك على النسخة نفسها التي راجعتها.",
@@ -229,7 +229,7 @@ const T = {
     s3: "The agent team works", s3p: "Reading, official CBJ search, recalculation and a debate with the Bank's Advocate — live.",
     s4: "Answer what's missing", s4p: "It asks only what strengthens your file, and never invents answers.",
     s5: "Review and approve", s5p: "Review and edit the facts and draft, then approve explicitly. Nothing is created before that.",
-    s6: "Download your file", s6p: "A bilingual PDF after your approval, verified automatically.",
+    s6: "Download and follow up", s6p: "A PDF with the evidence pages highlighted; then the Follow-up Agent counts the 30-day window and prepares the CBJ escalation if needed.",
     deb_eyebrow: "Stress test", deb_h: "Before the bank objects, we do",
     deb_p: "One agent plays the bank and tries to reject your complaint. Another answers with evidence. The Judge measures the file's strength — so you know your weak points before you submit.",
     deb_t1: "Every answer must cite a document or an official text", deb_t2: "Citations that don't exist are rejected automatically", deb_t3: "Prepared answers are attached to your complaint",
@@ -238,7 +238,7 @@ const T = {
     c2: "The statement shows the same description and amount twice, and the card terms say the fee is charged once per year.",
     c2s: "card statement · card terms", c3: "rebutted with evidence",
     meter: "Complaint strength", chat_cap: "Example from sample case S01",
-    team_eyebrow: "The team", team_h: "Nine agents, each with one clear job",
+    team_eyebrow: "The team", team_h: "Ten agents, each with one clear job",
     trust_eyebrow: "Trust & privacy", trust_h: "Honest about what it knows — and what it doesn't",
     t1: "Every claim has a source", t1p: "Official text, your statements, extracted facts and system interpretations are labelled apart.",
     t2: "A real approval gate", t2p: "The server refuses to build the report unless you approved the exact version you reviewed.",
@@ -260,7 +260,8 @@ const TEAM = [["orchestrator", "المنسّق", "Orchestrator", "يفهم ال�
   ["bank_advocate", "محامي البنك", "Bank's Advocate", "يحاول رفض شكواك", "Tries to reject your complaint"],
   ["defender", "محامي حقك", "Haqak Defender", "يرد بالأدلة فقط", "Answers with evidence only"],
   ["judge", "الحَكَم", "Judge", "يقيس قوة الملف", "Scores the file's strength"],
-  ["drafter", "وكيل الصياغة", "Drafter", "يكتب من الحقائق المتحقق منها", "Writes from verified facts"]];
+  ["drafter", "وكيل الصياغة", "Drafter", "يكتب من الحقائق المتحقق منها", "Writes from verified facts"],
+  ["followup", "وكيل المتابعة", "Follow-up Agent", "يتابع مهلة رد البنك ويجهّز التصعيد", "Tracks the bank's deadline, prepares escalation"]];
 function apply(lang) {
   localStorage.setItem("haqak_lang", lang);
   document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
