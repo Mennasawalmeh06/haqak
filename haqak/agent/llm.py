@@ -50,8 +50,9 @@ def providers() -> list[str]:
     order = ["gemini", "groq", "deepseek", "claude"] if wanted == "auto" else [wanted]
     keys = _provider_keys()
     out = []
+    now = time.time()
     for p in order:
-        if p in _dead:
+        if p in _dead or _cooldown.get(p, 0) > now:
             continue
         if p in keys and keys[p]:
             out.append(p)
@@ -61,6 +62,8 @@ def providers() -> list[str]:
 
 
 _dead: set[str] = set()  # providers whose key was rejected in this process
+_cooldown: dict[str, float] = {}  # provider -> time until which it is skipped (busy / rate-limited / down)
+COOLDOWN_S = 180
 _claude_state: dict = {"checked": False, "ok": False}
 
 
@@ -195,10 +198,14 @@ def _openai_compatible_call(provider: str, system: str, user: str, schema: dict,
             "messages": [{"role": "system", "content": sys_prompt}, {"role": "user", "content": user}]}
     t0 = time.perf_counter()
     try:
-        r = httpx.post(base.rstrip("/") + "/chat/completions", json=body, timeout=config.LLM_TIMEOUT_S,
+        r = httpx.post(base.rstrip("/") + "/chat/completions", json=body,
+                       timeout=httpx.Timeout(min(config.LLM_TIMEOUT_S, 45), connect=10),
                        headers={"Authorization": f"Bearer {key}"})
     except httpx.HTTPError as exc:
+        _cooldown[provider] = time.time() + COOLDOWN_S
         raise LLMError(f"network error contacting {provider}") from exc
+    if r.status_code in (429, 500, 502, 503, 504):  # busy or down: skip it for a few minutes, use the next one
+        _cooldown[provider] = time.time() + COOLDOWN_S
     if r.status_code in (401, 403):
         mark_unavailable(f"{provider} key rejected", provider)
         raise LLMError(f"{provider}: key rejected ({r.status_code})")
