@@ -23,7 +23,8 @@ log = logging.getLogger("haqak.extraction")
 
 AR_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
 MIN_TEXT_CHARS = 25          # below this a PDF page is treated as scanned
-OCR_LOW_CONF = 0.80          # OCR lines below this score are flagged as uncertain
+OCR_LOW_CONF = 0.80
+OCR_DPI = 150                # enough for printed receipts; keeps the OCR well inside a 512 MB host          # OCR lines below this score are flagged as uncertain
 
 _ocr_engine = None
 # One OCR job at a time: the ONNX models are the biggest memory spike, and two cases (or a case and a
@@ -38,7 +39,7 @@ def _get_ocr():
         logging.getLogger("RapidOCR").setLevel(logging.WARNING)
         _ocr_engine = RapidOCR(params={"Global.log_level": "warning",
                                        # cap the detector's input size: same text, much less memory
-                                       "Det.limit_type": "max", "Det.limit_side_len": 1280})
+                                       "Det.limit_type": "max", "Det.limit_side_len": 960})
     return _ocr_engine
 
 
@@ -273,9 +274,9 @@ def classify_document(text: str) -> str:
 
 
 def _ocr_image(img_bytes_or_path) -> tuple[str, list[dict]]:
-    """OCR one image. On Linux servers it runs in a short-lived child process: the OCR models take
-    ~200 MB that the ONNX runtime never gives back, so the server's memory returns to its baseline as
-    soon as the page is read (needed on a 512 MB host). Elsewhere (Windows/macOS) it runs in-process."""
+    """OCR one image, one at a time. Optional (HAQAK_OCR_SUBPROCESS=on): run it in a forked child so the
+    ONNX memory is returned afterwards — off by default, because a fork of a busy Python server copies
+    much of its memory and can use more in total."""
     with _ocr_lock:
         if _use_subprocess():
             import multiprocessing as mp
@@ -287,10 +288,8 @@ def _ocr_image(img_bytes_or_path) -> tuple[str, list[dict]]:
 def _use_subprocess() -> bool:
     import os
     import sys
-    flag = os.environ.get("HAQAK_OCR_SUBPROCESS", "auto").lower()
-    if flag in ("0", "off", "false"):
-        return False
-    return sys.platform.startswith("linux") or flag in ("1", "on", "true")
+    flag = os.environ.get("HAQAK_OCR_SUBPROCESS", "off").lower()
+    return sys.platform.startswith("linux") and flag in ("1", "on", "true")
 
 
 def _ocr_direct(img_bytes_or_path) -> tuple[str, list[dict]]:
@@ -326,7 +325,7 @@ def extract_document(path: str | Path, original_name: str | None = None) -> dict
                 method, low_lines, ocr_lines = "text_layer", set(), []
                 if len(text.strip()) < MIN_TEXT_CHARS:
                     if ocr_available():
-                        pix = page.get_pixmap(dpi=200)
+                        pix = page.get_pixmap(dpi=OCR_DPI)
                         text, ocr_lines = _ocr_image(pix.tobytes("png"))
                         method = "ocr"
                         low_lines = {l["text"] for l in ocr_lines if l["score"] < OCR_LOW_CONF}
