@@ -1,4 +1,4 @@
-/* HAQAK web app — vanilla JS, no build step.
+/* INSAF web app — vanilla JS, no build step.
    Every status, number and event rendered here comes from the API (no fabricated data).
 
    The UI follows ONE journey of six numbered steps (see journeyStep()):

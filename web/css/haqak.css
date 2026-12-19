@@ -1,4 +1,4 @@
-/* HAQAK design system — "from financial confusion to clarity".
+/* INSAF design system — "from financial confusion to clarity".
    Midnight navy (trust), deep teal (protection), warm ivory (clarity), restrained gold (rights).
    Logical CSS properties everywhere so Arabic (RTL) and English (LTR) share one stylesheet. */
 @font-face { font-family: "Plex"; src: url("/assets/fonts/IBMPlexSansArabic-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }

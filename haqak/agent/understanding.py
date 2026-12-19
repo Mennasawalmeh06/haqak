@@ -202,10 +202,10 @@ UNDERSTAND_SCHEMA = {
                  "requests_prohibited_action", "summary"],
     "additionalProperties": False,
 }
-UNDERSTAND_SYSTEM = """You are the goal-understanding step of HAQAK, an assistant that helps consumers in Jordan
+UNDERSTAND_SYSTEM = """You are the goal-understanding step of INSAF, an assistant that helps consumers in Jordan
 PREPARE complaint files about banks and regulated financial service providers. You only classify; you do not advise.
-Classify the user's message. "requests_prohibited_action" is true if the user asks HAQAK to submit the complaint,
-contact an institution, move money, make payments or access bank accounts (HAQAK never does these).
+Classify the user's message. "requests_prohibited_action" is true if the user asks INSAF to submit the complaint,
+contact an institution, move money, make payments or access bank accounts (INSAF never does these).
 Use "unknown"/empty string when the message does not say. Never guess facts.
 "summary": 1-2 neutral sentences, in the same language as the user's message."""
 

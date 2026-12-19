@@ -1,7 +1,7 @@
-"""HAQAK as an MCP server — use HAQAK's agents from any MCP-capable AI assistant.
+"""INSAF as an MCP server — use INSAF's agents from any MCP-capable AI assistant.
 
 MCP (Model Context Protocol) is the open standard AI assistants use to call external tools.
-Running this file exposes HAQAK's real tools (the same code the web app uses), so an assistant
+Running this file exposes INSAF's real tools (the same code the web app uses), so an assistant
 such as Claude Desktop can read a bank statement, look up official CBJ texts, recalculate the
 amount owed and stress-test a complaint — while the human-approval gate stays in the web app:
 no MCP tool can approve a case or generate the final report.
@@ -27,8 +27,8 @@ from haqak.tools.extraction import extract_document
 from haqak.tools.retrieval import search_cbj_guidance as _search
 
 mcp = _Server("haqak", instructions=(
-    "HAQAK prepares financial-consumer complaint files for Jordan. Tools never submit complaints, contact "
-    "banks, move money or approve anything: the user reviews and approves in the HAQAK web app."))
+    "INSAF prepares financial-consumer complaint files for Jordan. Tools never submit complaints, contact "
+    "banks, move money or approve anything: the user reviews and approves in the INSAF web app."))
 
 MAX_BYTES = config.MAX_UPLOAD_MB * 1024 * 1024
 
@@ -77,11 +77,11 @@ def _summary(case: dict) -> dict:
         "weak_points_to_fix": [w[f"fix_{lang}"] for w in d.get("weak_points", [])],
         "questions_for_user": [q.get("question") or q.get(f"question_{lang}") for q in case.get("questions") or []],
         "route": (case.get("route") or {}).get(lang),
-        "note": "Review, edit and approve in the HAQAK web app; nothing is final before the user's approval.",
+        "note": "Review, edit and approve in the INSAF web app; nothing is final before the user's approval.",
     }
 
 
-@mcp.tool(description="Run the full HAQAK agent team on a complaint: reads the documents, finds official CBJ texts, "
+@mcp.tool(description="Run the full INSAF agent team on a complaint: reads the documents, finds official CBJ texts, "
                       "recalculates how much the customer is owed, and lets the Bank's Advocate attack the file. "
                       "Returns the amount owed, the debate, the complaint-strength score and what is missing. "
                       "Stops before approval (the user approves in the web app).")
@@ -97,7 +97,7 @@ def prepare_complaint(description: str, file_paths: list[str], language: str = "
     return _summary(store.get(case["id"]))
 
 
-@mcp.tool(description="Get the current state of a HAQAK case by id (amount owed, strength score, debate, questions).")
+@mcp.tool(description="Get the current state of a INSAF case by id (amount owed, strength score, debate, questions).")
 def get_case(case_id: str) -> dict:
     case = store.get(case_id)
     if not case:

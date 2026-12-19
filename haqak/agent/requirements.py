@@ -1,7 +1,7 @@
 """What a complete complaint file needs, and the official CBJ basis for each requirement.
 
 ``REQUIREMENTS[req_id]["basis"]`` is either a pointer into the official CBJ knowledge base
-(source_id, locator, contains) or ``None``. ``None`` means the item is HAQAK's own
+(source_id, locator, contains) or ``None``. ``None`` means the item is INSAF's own
 evidence-organisation practice and is labelled "haqak_practice" in the UI/report — it is never
 presented as an official rule.
 """
@@ -36,7 +36,7 @@ def official(source_id: str, locator: str | None = None, contains: str | None = 
 
 
 # requirement id -> definition. "basis" is either an official KB pointer or None
-# (None = HAQAK evidence-organisation practice, labelled as such; NOT an official rule).
+# (None = INSAF evidence-organisation practice, labelled as such; NOT an official rule).
 REQUIREMENTS: dict[str, dict] = {
     "provider_identified": {
         "en": "Name of the financial service provider", "ar": "اسم مقدّم الخدمة المالية",
