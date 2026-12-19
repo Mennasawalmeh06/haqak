@@ -178,7 +178,7 @@ def draft_with_claude(case: dict) -> tuple[dict, dict]:
     fs = fact_sheet(case)
     data, meta = llm.json_call(DRAFT_SYSTEM, "Fact sheet (JSON):\n" + json.dumps(fs, ensure_ascii=False, indent=1),
                                DRAFT_SCHEMA, max_tokens=6000)
-    data["engine"] = "claude"
+    data["engine"] = meta.get("provider") or "ai"
     data["grounding_warnings"] = grounding_check(data["body"] + " " + data["subject"], case)
     return data, meta
 

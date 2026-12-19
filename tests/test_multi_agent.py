@@ -130,3 +130,21 @@ def test_scan_and_ask(client):
     assert a["answered"] and "cbj_faq#68" in a["citations"]
     a = client.post("/api/ask", json={"question": "what is the weather tomorrow"}).json()
     assert a["answered"] is False and a["sources"] == []
+
+
+def test_fill_defaults_and_gemini_discovery(monkeypatch):
+    schema = {"type": "object", "properties": {"steps": {"type": "array", "items": {"type": "object", "properties": {
+        "tool": {"type": "string", "enum": ["a"]}, "doc_id": {"type": "string"}}, "required": ["tool", "doc_id"]}}},
+        "required": ["steps"]}
+    d = llm._fill_defaults({"steps": [{"tool": "a"}]}, schema)
+    assert llm._schema_problem(d, schema) is None and d["steps"][0]["doc_id"] == ""
+    import httpx
+
+    class R:
+        def __init__(self, j): self._j = j
+        def json(self): return self._j
+    monkeypatch.setattr(httpx, "get", lambda *a, **k: R({"data": [{"id": "models/gemini-3.5-flash"}, {"id": "models/gemini-3.5-flash-lite"},
+                                                                {"id": "models/gemini-3-flash-preview"}, {"id": "models/gemini-3.5-pro"}]}))
+    llm._discovered.clear()
+    assert llm._discover_gemini_model("https://x", "k") == "gemini-3.5-flash"
+    llm._discovered.clear()
