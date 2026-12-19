@@ -45,7 +45,7 @@ LLM_TIMEOUT_S = float(os.environ.get("HAQAK_LLM_TIMEOUT", "90"))
 
 # Which AI provider(s) to use. "auto" tries every provider that has a key, in this order:
 # Gemini (free tier, Google AI Studio) -> Groq (free tier) -> DeepSeek (paid, low cost) -> Claude. One failing provider hands
-# over to the next one automatically; with no key at all HAQAK runs its offline engine.
+# over to the next one automatically; with no key at all INSAF runs its offline engine.
 LLM_PROVIDER = os.environ.get("HAQAK_LLM_PROVIDER", "auto").lower()  # auto | gemini | groq | deepseek | claude
 GEMINI_MODEL = os.environ.get("HAQAK_GEMINI_MODEL", "gemini-2.5-flash")
 GROQ_MODEL = os.environ.get("HAQAK_GROQ_MODEL", "llama-3.3-70b-versatile")

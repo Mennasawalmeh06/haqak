@@ -65,7 +65,7 @@ PLAN_SCHEMA = {
     "required": ["rationale", "steps"],
     "additionalProperties": False,
 }
-PLAN_SYSTEM = """You are the planning step of HAQAK (complaint-preparation agent, Jordan).
+PLAN_SYSTEM = """You are the planning step of INSAF (complaint-preparation agent, Jordan).
 Create an ordered plan of tool calls for THIS case. Available tools:
 {tools}
 Guidance: extract every uploaded document that is relevant; write 1-4 focused English search queries about the

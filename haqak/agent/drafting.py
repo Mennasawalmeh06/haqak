@@ -162,7 +162,7 @@ DRAFT_SCHEMA = {
     "additionalProperties": False,
 }
 
-DRAFT_SYSTEM = """You draft consumer complaint letters for HAQAK, a complaint-preparation assistant in Jordan.
+DRAFT_SYSTEM = """You draft consumer complaint letters for INSAF, a complaint-preparation assistant in Jordan.
 Rules (strict):
 - Use ONLY the facts in the provided fact sheet. Never invent names, dates, amounts, reference numbers or events.
 - If a needed item is missing, write an explicit placeholder: [MISSING: item] in English or [ناقص: البند] in Arabic.

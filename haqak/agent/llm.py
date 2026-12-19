@@ -101,7 +101,8 @@ def status() -> dict:
     if found:
         model = {"gemini": config.GEMINI_MODEL, "groq": config.GROQ_MODEL, "deepseek": config.DEEPSEEK_MODEL,
                  "claude": config.LLM_MODEL}[found[0]]
-    return {**_status, "model": model, "providers": found,
+    return {**_status, "model": _discovered.get("gemini") or model if found and found[0] == "gemini" else model,
+            "providers": found, "last_errors": _last_errors[-5:],
             "mode": found[0] if found else "offline", "pii_masking": config.PII_MASKING}
 
 
@@ -211,7 +212,7 @@ def _openai_compatible_call(provider: str, system: str, user: str, schema: dict,
     if r.status_code == 429:
         raise LLMError(f"{provider}: rate limited (free-tier quota)")
     if r.status_code >= 400:
-        raise LLMError(f"{provider}: API error {r.status_code}")
+        raise LLMError(f"{provider}: API error {r.status_code} (model {model}): {r.text[:120]}")
     try:
         payload = r.json()
         choice = payload["choices"][0]
@@ -239,6 +240,7 @@ def _openai_compatible_call(provider: str, system: str, user: str, schema: dict,
 
 
 _discovered: dict[str, str] = {}
+_last_errors: list[str] = []
 
 
 def _discover_gemini_model(base: str, key: str) -> str | None:
@@ -247,11 +249,19 @@ def _discover_gemini_model(base: str, key: str) -> str | None:
 
     import httpx
     _discovered["gemini"] = ""
+    ids: list[str] = []
     try:
         r = httpx.get(base.rstrip("/") + "/models", headers={"Authorization": f"Bearer {key}"}, timeout=20)
         ids = [m["id"].split("/")[-1] for m in r.json().get("data", [])]
     except Exception:
-        return None
+        pass
+    if not ids:
+        try:
+            r = httpx.get("https://generativelanguage.googleapis.com/v1beta/models", params={"key": key}, timeout=20)
+            ids = [m["name"].split("/")[-1] for m in r.json().get("models", [])
+                   if "generateContent" in (m.get("supportedGenerationMethods") or [])]
+        except Exception:
+            return None
     bad = re.compile(r"lite|image|tts|audio|live|embed|vision|robotics|computer|exp", re.I)
     cands = [i for i in ids if "gemini" in i and "flash" in i and not bad.search(i)]
 
@@ -339,6 +349,8 @@ def json_call(system: str, user: str, schema: dict, max_tokens: int = 8000) -> t
                 data, meta = _openai_compatible_call(provider, system, sent_user, schema, max_tokens)
         except LLMError as exc:
             errors.append(str(exc))
+            _last_errors.append(str(exc)[:200])
+            del _last_errors[:-20]
             log.warning("provider %s failed: %s", provider, exc)
             continue
         meta.update(provider=provider, pii_masked=privacy.summary(mapping), failed_providers=errors)

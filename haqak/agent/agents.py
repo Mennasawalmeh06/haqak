@@ -1,6 +1,6 @@
-"""The HAQAK agent team.
+"""The INSAF agent team.
 
-HAQAK is organised as a team of specialised agents coordinated by an orchestrator. Each plan
+INSAF is organised as a team of specialised agents coordinated by an orchestrator. Each plan
 tool belongs to one agent; every event the agent writes is tagged with the agent that produced
 it, and every hand-over between agents is logged as an ``agent_message`` event. The UI's
 "Agents board" is drawn ONLY from these events (nothing is animated from fake data).
@@ -28,7 +28,7 @@ AGENTS: dict[str, dict] = {
     "bank_advocate": {"en": "Bank's Advocate", "ar": "محامي البنك", "icon": "🏦",
                       "role_en": "Plays the bank: tries to reject the complaint before the bank does",
                       "role_ar": "يلعب دور البنك: يحاول رفض الشكوى قبل أن يرفضها البنك"},
-    "defender": {"en": "Haqak Defender", "ar": "محامي حقك", "icon": "🛡️",
+    "defender": {"en": "Insaf Defender", "ar": "محامي إنصاف", "icon": "🛡️",
                  "role_en": "Answers every objection with documents and official texts",
                  "role_ar": "يرد على كل اعتراض بالمستندات والنصوص الرسمية"},
     "judge": {"en": "Judge", "ar": "الحَكَم", "icon": "🧑‍⚖️",

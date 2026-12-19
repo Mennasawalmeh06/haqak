@@ -1,4 +1,4 @@
-"""HAQAK agent orchestrator.
+"""INSAF agent orchestrator.
 
 Lifecycle of a case (all transitions enforced here and in the API):
 
@@ -81,9 +81,9 @@ def run_agent(case_id: str) -> None:
         understand(case)
         u = case["understanding"]
         if u.get("requests_prohibited_action"):
-            emit(case, "boundary", "Out of scope request noted: HAQAK only prepares the file — it never submits complaints, "
+            emit(case, "boundary", "Out of scope request noted: INSAF only prepares the file — it never submits complaints, "
                                    "contacts institutions, moves money or accesses accounts.",
-                 "طلب خارج النطاق: حقك يُعدّ الملف فقط — لا يقدّم الشكاوى ولا يتواصل مع المؤسسات ولا يحوّل الأموال ولا يدخل الحسابات.",
+                 "طلب خارج النطاق: إنصاف يُعدّ الملف فقط — لا يقدّم الشكاوى ولا يتواصل مع المؤسسات ولا يحوّل الأموال ولا يدخل الحسابات.",
                  {}, status="warning")
         if not u.get("is_complaint_preparation"):
             case["status"] = "needs_input"

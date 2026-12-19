@@ -1,4 +1,4 @@
-# HAQAK · حقك — Financial Rights Agent
+# INSAF (إنصاف) — formerly HAQAK. HAQAK · حقك — Financial Rights Agent
 
 <div dir="rtl">
 

@@ -1,7 +1,7 @@
 """Consistency checks across the collected facts (duplicate charges, late fee after an on-time
 payment, amounts not found in documents, low-confidence OCR values).
 
-Every observation is labelled ``ai_interpretation`` in the UI and report: HAQAK points at the
+Every observation is labelled ``ai_interpretation`` in the UI and report: INSAF points at the
 facts, the user decides. Nothing here is a legal conclusion.
 """
 from __future__ import annotations

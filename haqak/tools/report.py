@@ -119,7 +119,7 @@ class RTLParagraph(Flowable):
 
 
 class Mark(Flowable):
-    """HAQAK geometric mark: a shield built from three evidence bars joined by a gold node."""
+    """INSAF geometric mark: a shield built from three evidence bars joined by a gold node."""
 
     def __init__(self, size=34, dark=False):
         super().__init__()
@@ -161,14 +161,14 @@ def draw_mark(c, x, y, s, on_dark=True):
 
 T = {
     "title": ("Complaint Preparation Report", "تقرير إعداد الشكوى"),
-    "subtitle": ("Prepared with HAQAK — Financial Rights Agent", "أُعِدّ باستخدام حقك — وكيل الحقوق المالية"),
+    "subtitle": ("Prepared with INSAF — Financial Rights Agent", "أُعِدّ باستخدام إنصاف — وكيل الحقوق المالية"),
     "case": ("Case", "الحالة"), "generated": ("Generated", "تاريخ الإنشاء"),
     "approved": ("Approved by user", "اعتمده المستخدم"), "hash": ("Approved content fingerprint", "بصمة المحتوى المعتمد"),
     "s_summary": ("1. Case summary", "١. ملخص الحالة"),
     "s_owed": ("2. Amount owed and stress test", "٢. المبلغ المستحق واختبار قوة الشكوى"),
     "s_route": ("3. Complaint route (official guidance)", "٣. مسار الشكوى (الإرشادات الرسمية)"),
     "s_timeline": ("4. Timeline", "٤. التسلسل الزمني"), "s_evidence": ("5. Evidence checklist", "٥. قائمة الأدلة"),
-    "s_obs": ("6. Observations (HAQAK interpretation — review required)", "٦. ملاحظات (تفسير حقك — تتطلب المراجعة)"),
+    "s_obs": ("6. Observations (INSAF interpretation — review required)", "٦. ملاحظات (تفسير إنصاف — تتطلب المراجعة)"),
     "s_facts": ("7. Extracted facts with sources", "٧. الحقائق المستخرجة ومصادرها"),
     "s_draft": ("8. Complaint draft (approved by the user)", "٨. مسودة الشكوى (اعتمدها المستخدم)"),
     "s_refs": ("9. Official references", "٩. المراجع الرسمية"),
@@ -184,30 +184,30 @@ T = {
     "outcome": ("Requested outcome", "النتيجة المطلوبة"), "desc": ("User description", "وصف المستخدم"),
     "present": ("Present", "متوفر"), "missing": ("Missing", "ناقص"), "uncertain": ("Uncertain", "غير مؤكد"),
     "item": ("Item", "البند"), "status": ("Status", "الحالة"), "basis": ("Basis", "الأساس"),
-    "official": ("Official CBJ source", "مصدر رسمي — البنك المركزي"), "practice": ("HAQAK practice", "ممارسة حقك"),
+    "official": ("Official CBJ source", "مصدر رسمي — البنك المركزي"), "practice": ("INSAF practice", "ممارسة إنصاف"),
     "date": ("Date", "التاريخ"), "event": ("Event", "الحدث"), "source": ("Source", "المصدر"),
     "kind": ("Type", "النوع"), "value": ("Value", "القيمة"),
-    "footer": ("HAQAK prepares complaint files only. It does not submit complaints, contact institutions or give legal advice.",
-               "حقك يُعِدّ ملفات الشكاوى فقط، ولا يقدّمها ولا يتواصل مع المؤسسات ولا يقدّم استشارة قانونية."),
+    "footer": ("INSAF prepares complaint files only. It does not submit complaints, contact institutions or give legal advice.",
+               "إنصاف يُعِدّ ملفات الشكاوى فقط، ولا يقدّمها ولا يتواصل مع المؤسسات ولا يقدّم استشارة قانونية."),
     "demo": ("FICTIONAL DEMONSTRATION DATA", "بيانات تجريبية وهمية"),
     "page": ("Page", "صفحة"), "of": ("of", "من"),
 }
 
 LIMITS = {
-    "en": ["This report organises information supplied by the user and found in the uploaded documents. HAQAK did not "
+    "en": ["This report organises information supplied by the user and found in the uploaded documents. INSAF did not "
            "verify any document with the institution.",
            "Observations are automated interpretations of the documents. They are not legal conclusions; the user must "
            "check them before relying on them.",
            "Official guidance is quoted from Central Bank of Jordan publications captured on 14/12/2026. Rules may "
            "change; check the linked source before submitting.",
-           "HAQAK did not submit this complaint, did not contact any institution and did not access any account. "
+           "INSAF did not submit this complaint, did not contact any institution and did not access any account. "
            "The user decides whether, where and how to submit it.",
            "Values marked 'uncertain' or read by OCR may contain recognition errors."],
-    "ar": ["يُنظّم هذا التقرير المعلومات التي قدّمها المستخدم وتلك الموجودة في الوثائق المرفوعة، ولم يتحقق حقك من أي وثيقة لدى المؤسسة.",
+    "ar": ["يُنظّم هذا التقرير المعلومات التي قدّمها المستخدم وتلك الموجودة في الوثائق المرفوعة، ولم يتحقق إنصاف من أي وثيقة لدى المؤسسة.",
            "الملاحظات تفسيرات آلية للوثائق وليست استنتاجات قانونية، ويجب على المستخدم التحقق منها قبل الاعتماد عليها.",
            "الإرشادات الرسمية مقتبسة من منشورات البنك المركزي الأردني كما حُفظت بتاريخ 14/12/2026، وقد تتغير القواعد؛ "
            "راجع المصدر المرفق رابطه قبل التقديم.",
-           "لم يقدّم حقك هذه الشكوى ولم يتواصل مع أي مؤسسة ولم يدخل إلى أي حساب. المستخدم هو من يقرر إن كان سيقدّمها وأين وكيف.",
+           "لم يقدّم إنصاف هذه الشكوى ولم يتواصل مع أي مؤسسة ولم يدخل إلى أي حساب. المستخدم هو من يقرر إن كان سيقدّمها وأين وكيف.",
            "القيم المعلّمة بأنها غير مؤكدة أو المقروءة بالتعرّف الضوئي قد تحتوي على أخطاء."],
 }
 
@@ -290,7 +290,7 @@ class ReportBuilder:
             c.setFillColor(IVORY)
             c.setFont("Plex-Bold", 21)
             title, sub = self.t("title"), self.t("subtitle")
-            brand = vis("حقك") + "  HAQAK" if not self.ar else "HAQAK  " + vis("حقك")
+            brand = vis("إنصاف") + "  INSAF" if not self.ar else "INSAF  " + vis("إنصاف")
             if self.ar:
                 c.drawRightString(w - 40 * mm, h - 24 * mm, vis(title))
                 c.setFont("Plex", 10.5)
@@ -313,9 +313,9 @@ class ReportBuilder:
             draw_mark(c, 14 * mm if not self.ar else w - 21 * mm, h - 9.5 * mm, 7.5 * mm)
             c.setFont("Plex-Medium", 8.5)
             c.setFillColor(IVORY)
-            label = f"HAQAK · {self.case['id']}"
+            label = f"INSAF · {self.case['id']}"
             if self.ar:
-                c.drawRightString(w - 24 * mm, h - 7 * mm, vis(f"حقك · {self.case['id']}"))
+                c.drawRightString(w - 24 * mm, h - 7 * mm, vis(f"إنصاف · {self.case['id']}"))
             else:
                 c.drawString(24 * mm, h - 7 * mm, label)
         if self.case.get("demo_data"):
@@ -520,7 +520,7 @@ def generate_report(case: dict) -> dict:
     tmp = out.with_suffix(".tmp.pdf")
     w, h = A4
     doc = BaseDocTemplate(str(tmp), pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm, topMargin=18 * mm,
-                          bottomMargin=22 * mm, title=f"HAQAK report {case['id']}", author="HAQAK",
+                          bottomMargin=22 * mm, title=f"INSAF report {case['id']}", author="INSAF",
                           subject="Complaint preparation report")
     frame = Frame(doc.leftMargin, doc.bottomMargin, doc.width, doc.height, id="f")
     doc.addPageTemplates([PageTemplate(id="p", frames=[frame], onPage=builder._on_page)])
@@ -570,7 +570,7 @@ def _append_evidence_annex(path: Path, case: dict) -> int:
                     annot.update()
         band = pymupdf.Rect(0, 0, pg.rect.width, 22)
         pg.draw_rect(band, color=None, fill=(0.055, 0.106, 0.2))
-        pg.insert_text((14, 15), f"HAQAK evidence {', '.join(labels)}  -  {d['filename']}  -  p.{page_no}  -  case {case['id']}",
+        pg.insert_text((14, 15), f"INSAF evidence {', '.join(labels)}  -  {d['filename']}  -  p.{page_no}  -  case {case['id']}",
                        fontsize=8.5, color=(0.98, 0.96, 0.93))
         added += 1
     tmp = path.with_suffix(".annex.pdf")

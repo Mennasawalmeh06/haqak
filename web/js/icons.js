@@ -1,4 +1,4 @@
-// HAQAK line icons (24×24, stroke). Drawn for HAQAK; used by the landing page and the workspace.
+// INSAF line icons (24×24, stroke). Drawn for INSAF; used by the landing page and the workspace.
 const ICON_PATHS = {
   orchestrator: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5 13 13l-4.5 2.5L11 11z"/>',
   privacy: '<rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><path d="M12 15v2"/>',

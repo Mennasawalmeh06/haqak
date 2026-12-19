@@ -1,4 +1,4 @@
-"""HAQAK HTTP API (FastAPI) + the static web app.
+"""INSAF HTTP API (FastAPI) + the static web app.
 
     haqak.api.app              the FastAPI instance: routers, error handlers, static files
     haqak.api.common           shared helpers: bilingual errors, case lookup, public JSON, uploads

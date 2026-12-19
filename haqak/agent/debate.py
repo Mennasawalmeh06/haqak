@@ -1,9 +1,9 @@
-"""Bank's Advocate vs Haqak Defender — an adversarial stress test of the complaint.
+"""Bank's Advocate vs Insaf Defender — an adversarial stress test of the complaint.
 
 Before the user ever sees the draft, three agents argue about it:
 
   🏦 Bank's Advocate  raises the objections a bank would realistically use to reject the complaint.
-  🛡️ Haqak Defender   answers each one, citing ONLY items that exist in the case (fact ids from the
+  🛡️ Insaf Defender   answers each one, citing ONLY items that exist in the case (fact ids from the
                       uploaded documents, official CBJ passages, the auditor's recalculation).
   🧑‍⚖️ Judge           does not trust words. It checks every citation and rules:
                         rebutted   the answer is backed by a document / official text
@@ -166,8 +166,8 @@ def _rule_rounds(case: dict) -> list[dict]:
         add("route_provider", 2, "document",
             "This complaint skips our complaints unit — we expect to receive it first.",
             "هذه الشكوى تتجاوز وحدة الشكاوى لدينا — يجب أن تصلنا أولاً.",
-            "Agreed: HAQAK addresses this complaint to the bank's complaints unit first, as CBJ guidance requires.",
-            "صحيح: حقك يوجّه هذه الشكوى لوحدة الشكاوى في البنك أولاً كما تتطلب إرشادات البنك المركزي.",
+            "Agreed: INSAF addresses this complaint to the bank's complaints unit first, as CBJ guidance requires.",
+            "صحيح: إنصاف يوجّه هذه الشكوى لوحدة الشكاوى في البنك أولاً كما تتطلب إرشادات البنك المركزي.",
             [route["basis"]["chunk_id"]] if (route.get("basis") or {}).get("chunk_id") else [])
         rounds[-1]["fixed"] = True
 
@@ -235,11 +235,11 @@ DEFENDER_SCHEMA = {"type": "object", "properties": {"replies": {"type": "array",
     "required": ["index", "text_en", "text_ar", "citations", "fix_en", "fix_ar"], "additionalProperties": False}}},
     "required": ["replies"], "additionalProperties": False}
 
-ADVOCATE_SYSTEM = """You are the complaints officer of a bank in Jordan, playing devil's advocate for HAQAK.
+ADVOCATE_SYSTEM = """You are the complaints officer of a bank in Jordan, playing devil's advocate for INSAF.
 Read the complaint file and raise at most 2 NEW, realistic objections the bank could use to reject it,
 different from the ones already raised. Base them on the facts given; never invent facts, people or numbers.
 Write each objection in one or two sentences, in English (text_en) and Modern Standard Arabic (text_ar)."""
-DEFENDER_SYSTEM = """You are HAQAK's defender. Answer each objection using ONLY the evidence catalogue.
+DEFENDER_SYSTEM = """You are INSAF's defender. Answer each objection using ONLY the evidence catalogue.
 Cite the ids of the catalogue items you rely on in "citations" (exact ids, e.g. F12, cbj_faq#68, A1).
 If nothing in the catalogue supports an answer, say so honestly, leave citations empty, and give a short fix
 (what the customer should add). No legal conclusions. English (text_en) and Modern Standard Arabic (text_ar)."""

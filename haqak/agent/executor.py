@@ -148,7 +148,7 @@ def _audit_amounts(case: dict, step: dict, t0: float) -> str | None:
 def _bank_debate(case: dict, step: dict, t0: float) -> str | None:
     """Bank's Advocate vs Defender, scored by the Judge (see haqak.agent.debate)."""
     tool = step["tool"]
-    emit(case, "tool_call", "Debate started: Bank's Advocate vs Haqak Defender", "بدأت المناظرة: محامي البنك ضد محامي حقك",
+    emit(case, "tool_call", "Debate started: Bank's Advocate vs Insaf Defender", "بدأت المناظرة: محامي البنك ضد محامي إنصاف",
          {"tool": tool}, status="running", agent="judge")
     d = run_debate(case)
     case["debate"] = d

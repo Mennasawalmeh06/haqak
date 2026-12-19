@@ -5,7 +5,7 @@ came from. Provenance labels used everywhere (UI, draft fact sheet, PDF report):
   official_source     — quoted from an official CBJ document in the knowledge base
   user_provided       — stated by the user (narrative or answers); not verified
   document_extracted  — found by the extraction tool in an uploaded document (with page)
-  ai_interpretation   — an observation computed by HAQAK; must be reviewed by the user
+  ai_interpretation   — an observation computed by INSAF; must be reviewed by the user
 """
 from __future__ import annotations
 

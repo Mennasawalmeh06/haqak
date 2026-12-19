@@ -1,6 +1,6 @@
 """Follow-up Agent: the work does not stop at the PDF.
 
-After the user submits the approved complaint themselves, they tell HAQAK the date (and the
+After the user submits the approved complaint themselves, they tell INSAF the date (and the
 reference number the institution gave them). The Follow-up Agent then:
 
   1. computes the response deadline from the official CBJ rule (FAQ Q8: the provider has up to
@@ -10,10 +10,10 @@ reference number the institution gave them). The Follow-up Agent then:
      the escalation letter to the CBJ's Financial Consumer Protection Department from the case
      (findings, amount owed, dates, reference), ready for the user to review and send.
 
-Boundaries (same as the rest of HAQAK): it never submits, never contacts the bank or the CBJ, and
+Boundaries (same as the rest of INSAF): it never submits, never contacts the bank or the CBJ, and
 it refuses an early "no response" escalation — the official 30-day window must have passed.
 When the complaint already went to the CBJ, no deadline is invented: only an optional reminder
-(labelled HAQAK practice) is offered.
+(labelled INSAF practice) is offered.
 """
 from __future__ import annotations
 
@@ -65,9 +65,9 @@ def start(case: dict, submitted_on: str, reference: str = "") -> dict:
     case["followup"] = f
     if to_cbj:
         en = (f"Submission to the CBJ recorded ({d:%d/%m/%Y}). No official deadline is assumed; "
-              f"a follow-up reminder is set for {f['reminder']} (HAQAK practice).")
+              f"a follow-up reminder is set for {f['reminder']} (INSAF practice).")
         ar = (f"سُجّل تقديم الشكوى للبنك المركزي ({d:%d/%m/%Y}). لا نفترض مهلة رسمية؛ "
-              f"ضُبط تذكير متابعة بتاريخ {f['reminder']} (ممارسة حقك).")
+              f"ضُبط تذكير متابعة بتاريخ {f['reminder']} (ممارسة إنصاف).")
     else:
         en = (f"Submission to the bank recorded ({d:%d/%m/%Y}). Under CBJ FAQ Q8 the bank has up to {WINDOW_DAYS} days: "
               f"deadline {f['deadline']}. I will prepare the CBJ escalation if needed.")
@@ -153,11 +153,11 @@ def ics(case: dict) -> str:
     f = case["followup"]
     day = (f.get("deadline") or f["reminder"]).replace("-", "")
     ar = case.get("language") == "ar"
-    summary = (f"حقك: موعد رد البنك على شكواك {f['reference']}" if f.get("deadline") else f"حقك: متابعة شكواك {f['reference']}") \
-        if ar else (f"HAQAK: bank response deadline {f['reference']}" if f.get("deadline") else f"HAQAK: follow up on complaint {f['reference']}")
-    desc = ("If the bank has not replied, open HAQAK and prepare the CBJ escalation (case " + case["id"] + ")").replace(",", "\\,")
+    summary = (f"إنصاف: موعد رد البنك على شكواك {f['reference']}" if f.get("deadline") else f"إنصاف: متابعة شكواك {f['reference']}") \
+        if ar else (f"INSAF: bank response deadline {f['reference']}" if f.get("deadline") else f"INSAF: follow up on complaint {f['reference']}")
+    desc = ("If the bank has not replied, open INSAF and prepare the CBJ escalation (case " + case["id"] + ")").replace(",", "\\,")
     return "\r\n".join([
-        "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//HAQAK//Follow-up//EN", "CALSCALE:GREGORIAN", "BEGIN:VEVENT",
+        "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//INSAF//Follow-up//EN", "CALSCALE:GREGORIAN", "BEGIN:VEVENT",
         f"UID:{case['id']}-followup@haqak", f"DTSTAMP:{date.today():%Y%m%d}T000000Z",
         f"DTSTART;VALUE=DATE:{day}", f"SUMMARY:{summary.strip()}", f"DESCRIPTION:{desc}",
         "BEGIN:VALARM", "TRIGGER:-P2D", "ACTION:DISPLAY", f"DESCRIPTION:{summary.strip()}", "END:VALARM",
