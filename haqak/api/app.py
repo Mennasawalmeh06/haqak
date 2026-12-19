@@ -11,12 +11,12 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from haqak import __version__, config
-from haqak.api import routes_cases, routes_demo, routes_documents, routes_review, routes_system
+from haqak.api import routes_cases, routes_demo, routes_documents, routes_followup, routes_review, routes_system, routes_tools
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 app = FastAPI(title="HAQAK — Financial Rights Agent", version=__version__)
 
-for module in (routes_system, routes_cases, routes_review, routes_documents, routes_demo):
+for module in (routes_system, routes_cases, routes_review, routes_documents, routes_demo, routes_followup, routes_tools):
     app.include_router(module.router)
 
 

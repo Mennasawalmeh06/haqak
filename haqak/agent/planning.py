@@ -27,6 +27,10 @@ TOOLS = {
     "check_evidence": "Validate collected facts against the complaint requirements; list present/missing/uncertain "
                       "items and consistency observations. No args.",
     "build_timeline": "Order all dated facts chronologically with their sources. No args.",
+    "audit_amounts": "Financial Auditor: recalculate the disputed charges in code and compute how much the customer "
+                     "is owed, with the document row that proves each number. No args.",
+    "bank_debate": "Adversarial stress test: the Bank's Advocate raises the objections a bank would use, the "
+                   "Defender answers with cited evidence, the Judge scores the complaint's strength. No args.",
     "request_clarification": "Pause and ask the user for missing or uncertain information. No args.",
     "draft_complaint": "Write the complaint draft from the verified fact sheet only. No args.",
     "human_approval": "Stop and wait for the user's explicit approval. No args.",
@@ -35,6 +39,7 @@ TOOLS = {
 TOOL_LABELS_AR = {
     "extract_document": "استخراج بيانات المستند", "search_cbj_guidance": "البحث في إرشادات البنك المركزي",
     "check_evidence": "فحص اكتمال الأدلة", "build_timeline": "بناء التسلسل الزمني",
+    "audit_amounts": "إعادة حساب المبالغ المستحقة", "bank_debate": "مناظرة محامي البنك",
     "request_clarification": "طلب توضيح من المستخدم", "draft_complaint": "صياغة مسودة الشكوى",
     "human_approval": "موافقة المستخدم", "generate_report": "إنشاء التقرير النهائي",
 }
@@ -65,7 +70,8 @@ Create an ordered plan of tool calls for THIS case. Available tools:
 {tools}
 Guidance: extract every uploaded document that is relevant; write 1-4 focused English search queries about the
 complaint procedure and the specific issue; check evidence before drafting; ask for clarification when information
-is missing; finish with draft_complaint then human_approval then generate_report. Give a short reason per step."""
+is missing; run audit_amounts and bank_debate after the evidence check and before drafting;
+finish with draft_complaint then human_approval then generate_report. Give a short reason per step."""
 
 
 def new_step(tool: str, reason_en: str, reason_ar: str = "", doc_id: str = "", query: str = "", origin: str = "planner"):
@@ -92,6 +98,10 @@ def plan_offline(case: dict) -> list[dict]:
         new_step("check_evidence", "Compare the facts with the requirements for this complaint type.",
               "مقارنة الحقائق بمتطلبات هذا النوع من الشكاوى."),
         new_step("build_timeline", "Order the dated facts chronologically.", "ترتيب الوقائع المؤرخة زمنياً."),
+        new_step("audit_amounts", "Recalculate the disputed charges and compute the amount owed.",
+              "إعادة حساب الرسوم محل الاعتراض وحساب المبلغ المستحق."),
+        new_step("bank_debate", "Let the Bank's Advocate attack the file before the bank does.",
+              "ترك محامي البنك يهاجم الملف قبل أن يفعل البنك."),
         new_step("request_clarification", "Ask only for information that is missing or uncertain.",
               "السؤال فقط عن المعلومات الناقصة أو غير المؤكدة."),
         new_step("draft_complaint", "Prepare the complaint draft from verified facts only.",
@@ -142,13 +152,14 @@ def validate_plan(case: dict, steps: list[dict]) -> tuple[list[dict], list[str]]
         clean.append(new_step("search_cbj_guidance", "Official complaint route (added by validator).",
                            "مسار الشكوى الرسمي (أضافه المدقق).", query=BASE_PROCEDURE_QUERY, origin="validator"))
         changes.append("added official-procedure search")
-    for tool in ("check_evidence", "build_timeline", "request_clarification", "draft_complaint"):
+    for tool in ("check_evidence", "build_timeline", "audit_amounts", "bank_debate", "request_clarification",
+                 "draft_complaint"):
         if not any(s["tool"] == tool for s in clean):
             clean.append(new_step(tool, f"{tool} (added by validator).", origin="validator"))
             changes.append(f"added {tool}")
     # ordering invariant: extraction & retrieval before check; check before draft
     order = {"extract_document": 0, "search_cbj_guidance": 1, "check_evidence": 2, "build_timeline": 3,
-             "request_clarification": 4, "draft_complaint": 5}
+             "audit_amounts": 4, "bank_debate": 5, "request_clarification": 6, "draft_complaint": 7}
     sorted_steps = sorted(clean, key=lambda s: order[s["tool"]])
     if [s["tool"] for s in sorted_steps] != [s["tool"] for s in clean]:
         changes.append("re-ordered steps so evidence is checked before drafting")
@@ -170,7 +181,7 @@ def make_plan(case: dict) -> None:
             steps, meta, rationale = plan_with_claude(case)
             engine = "claude"
         except llm.LLMError as exc:
-            emit(case, "fallback", "Claude planning failed — offline planner used", "تعذّر التخطيط عبر Claude — استخدام المخطط المحلي",
+            emit(case, "fallback", "AI planning failed — offline planner used", "تعذّر التخطيط بالذكاء الاصطناعي — استخدام المخطط المحلي",
                  {"reason": str(exc)}, status="warning")
     if steps is None:
         steps = plan_offline(case)

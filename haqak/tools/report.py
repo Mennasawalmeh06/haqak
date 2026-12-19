@@ -164,15 +164,22 @@ T = {
     "subtitle": ("Prepared with HAQAK — Financial Rights Agent", "أُعِدّ باستخدام حقك — وكيل الحقوق المالية"),
     "case": ("Case", "الحالة"), "generated": ("Generated", "تاريخ الإنشاء"),
     "approved": ("Approved by user", "اعتمده المستخدم"), "hash": ("Approved content fingerprint", "بصمة المحتوى المعتمد"),
-    "s_summary": ("1. Case summary", "١. ملخص الحالة"), "s_route": ("2. Complaint route (official guidance)",
-                                                                   "٢. مسار الشكوى (الإرشادات الرسمية)"),
-    "s_timeline": ("3. Timeline", "٣. التسلسل الزمني"), "s_evidence": ("4. Evidence checklist", "٤. قائمة الأدلة"),
-    "s_obs": ("5. Observations (HAQAK interpretation — review required)", "٥. ملاحظات (تفسير حقك — تتطلب المراجعة)"),
-    "s_facts": ("6. Extracted facts with sources", "٦. الحقائق المستخرجة ومصادرها"),
-    "s_draft": ("7. Complaint draft (approved by the user)", "٧. مسودة الشكوى (اعتمدها المستخدم)"),
-    "s_refs": ("8. Official references", "٨. المراجع الرسمية"),
-    "s_log": ("9. Agent execution record", "٩. سجل تنفيذ الوكيل"),
-    "s_limits": ("10. Limitations and disclaimer", "١٠. القيود وإخلاء المسؤولية"),
+    "s_summary": ("1. Case summary", "١. ملخص الحالة"),
+    "s_owed": ("2. Amount owed and stress test", "٢. المبلغ المستحق واختبار قوة الشكوى"),
+    "s_route": ("3. Complaint route (official guidance)", "٣. مسار الشكوى (الإرشادات الرسمية)"),
+    "s_timeline": ("4. Timeline", "٤. التسلسل الزمني"), "s_evidence": ("5. Evidence checklist", "٥. قائمة الأدلة"),
+    "s_obs": ("6. Observations (HAQAK interpretation — review required)", "٦. ملاحظات (تفسير حقك — تتطلب المراجعة)"),
+    "s_facts": ("7. Extracted facts with sources", "٧. الحقائق المستخرجة ومصادرها"),
+    "s_draft": ("8. Complaint draft (approved by the user)", "٨. مسودة الشكوى (اعتمدها المستخدم)"),
+    "s_refs": ("9. Official references", "٩. المراجع الرسمية"),
+    "s_log": ("10. Agent execution record", "١٠. سجل تنفيذ الوكيل"),
+    "s_limits": ("11. Limitations and disclaimer", "١١. القيود وإخلاء المسؤولية"),
+    "owed_total": ("Total owed to the customer (recalculated in code)", "إجمالي المستحق للعميل (محسوب بالكود)"),
+    "finding": ("Finding", "البند"), "calc": ("Calculation", "طريقة الحساب"), "owed": ("Owed", "المستحق"),
+    "strength": ("Complaint strength after the Bank's Advocate stress test", "قوة الشكوى بعد اختبار محامي البنك"),
+    "objection": ("Bank's likely objection", "اعتراض البنك المتوقع"), "verdict": ("Judge's verdict", "حكم الحَكَم"),
+    "annex_note": ("The original pages that prove each finding follow this report, with the exact lines highlighted.",
+                   "الصفحات الأصلية التي تثبت كل بند مرفقة بعد هذا التقرير، والسطور المعنية مظلّلة."),
     "issue": ("Issue type", "نوع المشكلة"), "provider": ("Provider", "مقدّم الخدمة"),
     "outcome": ("Requested outcome", "النتيجة المطلوبة"), "desc": ("User description", "وصف المستخدم"),
     "present": ("Present", "متوفر"), "missing": ("Missing", "ناقص"), "uncertain": ("Uncertain", "غير مؤكد"),
@@ -350,6 +357,8 @@ class ReportBuilder:
         if u.get("summary"):
             s += [Spacer(1, 4), self.para(u["summary"], "small")]
 
+        s += self.owed_section(case)
+
         route = case.get("route") or {}
         s += self.heading("s_route")
         s.append(self.para(route.get("ar" if ar else "en", "—")))
@@ -429,6 +438,33 @@ class ReportBuilder:
             s += [self.para("• " + line, "small"), Spacer(1, 2)]
         return s
 
+    def owed_section(self, case) -> list:
+        """Auditor's recalculation + the debate's verdicts (both produced by agents before approval)."""
+        a, d = case.get("audit") or {}, case.get("debate") or {}
+        if not a.get("items") and not d.get("rounds"):
+            return []
+        s = self.heading("s_owed")
+        if a.get("items"):
+            rows = [[self.cell(self.t("finding"), True), self.cell(self.t("calc"), True), self.cell(self.t("owed"), True)]]
+            for it in a["items"]:
+                rows.append([self.cell(it["title_ar" if self.ar else "title_en"]),
+                             self.cell(it["calculation_ar" if self.ar else "calculation_en"]),
+                             self.cell(f"{it['owed']} {it['currency']}")])
+            rows.append([self.cell(self.t("owed_total"), True), self.cell(""),
+                         self.cell(f"{a['total_owed']} {a['currency']}", True)])
+            s += [self.table(rows, [45 * mm, 95 * mm, 25 * mm]), Spacer(1, 6)]
+        if d.get("rounds"):
+            s.append(self.para(f"{self.t('strength')}: {d['score']}% — {d['label_ar' if self.ar else 'label_en']}", "body", NAVY))
+            vt = {"rebutted": ("Rebutted with evidence", "مردود بالأدلة"), "fixed": ("Handled", "عولج"),
+                  "partial": ("Partly answered", "مردود جزئياً"), "conceded": ("Weak point", "نقطة ضعف")}
+            rows = [[self.cell(self.t("objection"), True), self.cell(self.t("verdict"), True)]]
+            for r in d["rounds"]:
+                rows.append([self.cell(r["objection_ar" if self.ar else "objection_en"]), self.cell(vt[r["verdict"]][self.i])])
+            s += [Spacer(1, 4), self.table(rows, [125 * mm, 40 * mm])]
+        if a.get("items"):
+            s += [Spacer(1, 4), self.para(self.t("annex_note"), "small")]
+        return s
+
     def outcomes(self, case) -> str:
         from haqak.agent.drafting import OUTCOME_TEXT
         u = case.get("understanding") or {}
@@ -491,7 +527,57 @@ def generate_report(case: dict) -> dict:
     doc.build(builder.story())
     _stamp_page_numbers(tmp, out, builder)
     tmp.unlink(missing_ok=True)
-    return verify_report(out, case)
+    annex = _append_evidence_annex(out, case)
+    rep = verify_report(out, case)
+    rep["verification"]["evidence_pages"] = annex
+    return rep
+
+
+def _append_evidence_annex(path: Path, case: dict) -> int:
+    """Append the original page behind every auditor finding, with the proving lines highlighted.
+
+    The highlight is a real PDF highlight annotation placed on the text found on that page (PyMuPDF
+    search); scanned pages without a text layer are appended unmarked. Returns the pages added."""
+    items = (case.get("audit") or {}).get("items") or []
+    docs = {d["id"]: d for d in case.get("documents", [])}
+    wanted: dict[tuple, list] = {}
+    for it in items:
+        for p in it["proof"]:
+            if p.get("doc_id") in docs:
+                wanted.setdefault((p["doc_id"], p.get("page") or 1), []).append((it["id"], p))
+    if not wanted:
+        return 0
+    out = pymupdf.open(path)
+    added = 0
+    for (doc_id, page_no), proofs in wanted.items():
+        d = docs[doc_id]
+        try:
+            src = pymupdf.open(d["path"])
+            if not src.is_pdf:
+                src = pymupdf.open("pdf", src.convert_to_pdf())
+            if page_no > src.page_count:
+                continue
+            out.insert_pdf(src, from_page=page_no - 1, to_page=page_no - 1)
+        except Exception:
+            continue
+        pg = out[-1]
+        labels = sorted({i for i, _ in proofs})
+        for _, p in proofs:
+            for part in [x.strip() for x in (p.get("snippet") or "").split("|") if x.strip()][:4]:
+                for r in pg.search_for(part)[:2]:
+                    annot = pg.add_highlight_annot(r)
+                    annot.set_colors(stroke=(1, 0.85, 0.2))
+                    annot.update()
+        band = pymupdf.Rect(0, 0, pg.rect.width, 22)
+        pg.draw_rect(band, color=None, fill=(0.055, 0.106, 0.2))
+        pg.insert_text((14, 15), f"HAQAK evidence {', '.join(labels)}  -  {d['filename']}  -  p.{page_no}  -  case {case['id']}",
+                       fontsize=8.5, color=(0.98, 0.96, 0.93))
+        added += 1
+    tmp = path.with_suffix(".annex.pdf")
+    out.save(tmp, garbage=3, deflate=True)
+    out.close()
+    tmp.replace(path)
+    return added
 
 
 def _stamp_page_numbers(src: Path, dst: Path, builder: ReportBuilder) -> None:

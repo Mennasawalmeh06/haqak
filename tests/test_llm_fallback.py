@@ -31,10 +31,11 @@ def test_concurrent_status_calls_wait_for_the_real_answer(monkeypatch):
         time.sleep(0.3)
         return False
     monkeypatch.setattr(llm, "_credentials_present", slow_check)
+    monkeypatch.setattr(llm, "_provider_keys", lambda: {"gemini": False, "groq": False})
     reasons = []
     threads = [threading.Thread(target=lambda: reasons.append(llm.status()["reason"])) for _ in range(6)]
     for t in threads:
         t.start()
     for t in threads:
         t.join()
-    assert reasons == ["no Claude credentials (set ANTHROPIC_API_KEY)"] * 6
+    assert reasons == ["no AI credentials (set GEMINI_API_KEY, GROQ_API_KEY or ANTHROPIC_API_KEY)"] * 6

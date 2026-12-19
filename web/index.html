@@ -7,155 +7,298 @@
 <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/css/haqak.css">
 </head>
-<body>
+<body class="landing">
 <header class="topbar">
   <div class="topbar-in">
     <a class="brand" href="/"><img src="/assets/logo.svg" alt=""><span class="ar">حقك</span><b>HAQAK</b></a>
     <nav class="nav">
       <a href="#how" data-i18n="nav_how"></a>
+      <a href="#tools" data-i18n="nav_tools"></a>
+      <a href="#debate" data-i18n="nav_debate"></a>
+      <a href="#team" data-i18n="nav_team"></a>
       <a href="#trust" data-i18n="nav_trust"></a>
       <a href="/app#/dashboard" data-i18n="nav_app"></a>
     </nav>
     <button class="lang-btn" id="langBtn" type="button">EN</button>
+    <a class="top-cta" href="/app#/new"><span data-i18n="cta_start"></span><span class="sq" data-ico="arrow"></span></a>
   </div>
 </header>
 
-<section class="hero">
-  <div class="hero-in">
-    <div>
-      <span class="eyebrow" data-i18n="eyebrow"></span>
+<!-- HERO: editorial headline + the product itself (a statement, read and recalculated) -->
+<section class="x-hero">
+  <div class="x-hero-in">
+    <div class="x-hero-copy">
+      <span class="x-eyebrow" data-i18n="eyebrow"></span>
       <h1 data-i18n-html="hero_h1"></h1>
-      <p class="lead" data-i18n="hero_lead"></p>
-      <div class="ctas">
-        <a class="btn btn-gold" href="/app#/new" data-i18n="cta_start"></a>
-        <a class="btn btn-primary" href="/app#/try/S01" id="tryS01">▶ <span data-i18n="cta_s01"></span></a>
-        <a class="btn btn-ghost" href="/app#/dashboard" data-i18n="cta_demo"></a>
+      <p class="x-lead" data-i18n="hero_lead"></p>
+      <div class="x-ctas">
+        <a class="x-btn" href="/app#/new"><span data-i18n="cta_start"></span><span class="sq" data-ico="arrow"></span></a>
+        <a class="x-link" href="/app#/try/S01" id="tryS01" data-i18n="cta_s01"></a>
       </div>
-      <p class="small" style="color:#9FB0CA;margin-top:18px" data-i18n="hero_note"></p>
+      <p class="x-note" data-i18n="hero_note"></p>
     </div>
-    <div class="hero-art" aria-hidden="true">
-      <!-- Signature motif: scattered evidence fragments gather into an organised shield -->
-      <svg viewBox="0 0 440 420">
-        <defs>
-          <linearGradient id="sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#138585"/><stop offset="1" stop-color="#0B4F50"/></linearGradient>
-        </defs>
-        <path class="shield-line" d="M220 22 L376 82 L376 214 C376 310 304 364 220 392 C136 364 64 310 64 214 L64 82 Z"
-              fill="none" stroke="#B8954A" stroke-width="2"/>
-        <path d="M220 40 L360 94 L360 214 C360 300 296 348 220 374 C144 348 80 300 80 214 L80 94 Z" fill="url(#sh)" opacity=".22"/>
-        <g class="frag" style="--dx:-120px;--dy:-60px;--r:-18deg"><rect x="128" y="120" width="184" height="30" rx="8" fill="#FAF6EE"/><rect x="140" y="131" width="80" height="8" rx="4" fill="#0F6B6B"/><rect x="250" y="131" width="48" height="8" rx="4" fill="#B8954A"/></g>
-        <g class="frag" style="--dx:110px;--dy:-80px;--r:14deg"><rect x="128" y="166" width="150" height="30" rx="8" fill="#FAF6EE"/><rect x="140" y="177" width="56" height="8" rx="4" fill="#0E1B33"/><rect x="214" y="177" width="50" height="8" rx="4" fill="#0F6B6B"/></g>
-        <g class="frag" style="--dx:-100px;--dy:90px;--r:22deg"><rect x="128" y="212" width="118" height="30" rx="8" fill="#FAF6EE"/><rect x="140" y="223" width="70" height="8" rx="4" fill="#0F6B6B"/></g>
-        <g class="frag" style="--dx:120px;--dy:70px;--r:-12deg"><rect x="128" y="258" width="84" height="30" rx="8" fill="#FAF6EE"/><rect x="140" y="269" width="42" height="8" rx="4" fill="#B8954A"/></g>
-        <g class="node-gold">
-          <path d="M312 135 L330 230 M246 227 L330 230 M212 273 L330 230" stroke="#B8954A" stroke-width="2" stroke-linecap="round" fill="none"/>
-          <circle cx="330" cy="230" r="13" fill="#B8954A"/><circle cx="330" cy="230" r="22" fill="none" stroke="#B8954A" stroke-opacity=".4"/>
-        </g>
-      </svg>
+    <figure class="x-doc" aria-label="statement example">
+      <div class="x-doc-h"><b data-i18n="doc_bank"></b><span data-i18n="doc_title"></span></div>
+      <table>
+        <tbody>
+          <tr><td class="num">02/03</td><td data-i18n="r_fee"></td><td class="num amt">45.000</td><td></td></tr>
+          <tr class="hit h1"><td class="num">05/03</td><td data-i18n="r_fee"></td><td class="num amt">45.000</td><td><span class="tag" data-i18n="tag_dup"></span></td></tr>
+          <tr><td class="num">09/03</td><td data-i18n="r_shop"></td><td class="num amt">62.350</td><td></td></tr>
+          <tr class="ok h2"><td class="num">18/03</td><td data-i18n="r_pay"></td><td class="num amt">−320.000</td><td><span class="tag ok" data-i18n="tag_ontime"></span></td></tr>
+          <tr class="hit h3"><td class="num">21/03</td><td data-i18n="r_late"></td><td class="num amt">15.000</td><td><span class="tag" data-i18n="tag_late"></span></td></tr>
+        </tbody>
+      </table>
+      <div class="x-stamp"><span data-i18n="stamp_l"></span><b class="num">60.000 <small>JOD</small></b><span class="x-calc num" data-i18n="stamp_calc"></span></div>
+      <figcaption data-i18n="doc_cap"></figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- PROMISES: overlap the hero edge -->
+<section class="x-promise">
+  <div class="x-promise-in">
+    <div class="p"><span data-ico="documents"></span><div><h3 data-i18n="p1"></h3><p data-i18n="p1p"></p></div></div>
+    <div class="p"><span data-ico="coins"></span><div><h3 data-i18n="p2"></h3><p data-i18n="p2p"></p></div></div>
+    <div class="p"><span data-ico="defender"></span><div><h3 data-i18n="p3"></h3><p data-i18n="p3p"></p></div></div>
+  </div>
+</section>
+
+<!-- NUMBERS -->
+<section class="x-band">
+  <span class="x-eyebrow" data-i18n="prob_eyebrow"></span>
+  <h2 class="x-h2" data-i18n="prob_h"></h2>
+  <div class="x-stats">
+    <div><b class="num">4,800</b><i></i><span data-i18n="f1"></span></div>
+    <div><b class="num">117,730</b><i></i><span data-i18n="f2"></span></div>
+    <div><b class="num">30</b><i></i><span data-i18n="f3"></span></div>
+    <div><b class="num">10</b><i></i><span data-i18n="f4"></span></div>
+  </div>
+  <p class="x-src" data-i18n="f_src"></p>
+</section>
+
+<!-- HOW: staggered, numbered -->
+<section class="x-band x-how" id="how">
+  <span class="x-eyebrow" data-i18n="how_eyebrow"></span>
+  <h2 class="x-h2" data-i18n="how_h"></h2>
+  <ol class="x-steps">
+    <li><b class="n num">01</b><div><h3 data-i18n="s1"></h3><p data-i18n="s1p"></p></div></li>
+    <li><b class="n num">02</b><div><h3 data-i18n="s2"></h3><p data-i18n="s2p"></p></div></li>
+    <li><b class="n num">03</b><div><h3 data-i18n="s3"></h3><p data-i18n="s3p"></p></div></li>
+    <li><b class="n num">04</b><div><h3 data-i18n="s4"></h3><p data-i18n="s4p"></p></div></li>
+    <li class="gate"><b class="n num">05</b><div><h3 data-i18n="s5"></h3><p data-i18n="s5p"></p></div></li>
+    <li><b class="n num">06</b><div><h3 data-i18n="s6"></h3><p data-i18n="s6p"></p></div></li>
+  </ol>
+</section>
+
+<!-- DEBATE showcase -->
+<section class="x-dark" id="debate">
+  <div class="x-band x-split">
+    <div>
+      <span class="x-eyebrow" data-i18n="deb_eyebrow"></span>
+      <h2 class="x-h2" data-i18n="deb_h"></h2>
+      <p class="x-lead" data-i18n="deb_p"></p>
+      <ul class="x-ticks">
+        <li><span data-ico="check"></span><span data-i18n="deb_t1"></span></li>
+        <li><span data-ico="check"></span><span data-i18n="deb_t2"></span></li>
+        <li><span data-ico="check"></span><span data-i18n="deb_t3"></span></li>
+      </ul>
+    </div>
+    <div class="x-chat" aria-label="debate example">
+      <div class="c bank"><div class="w"><span data-ico="bank_advocate"></span><b data-i18n="who_bank"></b></div><p data-i18n="c1"></p></div>
+      <div class="c def"><div class="w"><span data-ico="defender"></span><b data-i18n="who_def"></b></div><p data-i18n="c2"></p>
+        <div class="cites"><span class="num">F11</span><span class="num">F13</span><span class="num">A1</span><span data-i18n="c2s"></span></div></div>
+      <div class="c verdict"><span data-ico="judge"></span><b data-i18n="who_judge"></b><span data-i18n="c3"></span></div>
+      <div class="x-meter"><span data-i18n="meter"></span><div class="bar"><i style="--to:100%"></i></div><b class="num">80% → 100%</b></div>
+      <p class="x-cap" data-i18n="chat_cap"></p>
     </div>
   </div>
 </section>
 
-<section class="band">
-  <span class="eyebrow" data-i18n="prob_eyebrow"></span>
-  <h2 data-i18n="prob_h"></h2>
-  <p class="sub" data-i18n="prob_p"></p>
-  <div class="fact-strip">
-    <div class="card"><div class="big num">4,800</div><div data-i18n="f1"></div><div class="src-note" data-i18n="f1_src"></div></div>
-    <div class="card"><div class="big num">≈ JOD 117,730</div><div data-i18n="f2"></div><div class="src-note" data-i18n="f1_src"></div></div>
-    <div class="card"><div class="big" data-i18n="f3_big"></div><div data-i18n="f3"></div><div class="src-note" data-i18n="f3_src"></div></div>
+<!-- TOOLS without a complaint -->
+<section class="x-band x-tools" id="tools">
+  <span class="x-eyebrow" data-i18n="tools_eyebrow"></span>
+  <h2 class="x-h2" data-i18n="tools_h"></h2>
+  <div class="x-tool-grid">
+    <a class="x-tool" href="/app#/scan"><span data-ico="auditor"></span><h3 data-i18n="tool1"></h3><p data-i18n="tool1p"></p><span class="go" data-i18n="tool_go1"></span></a>
+    <a class="x-tool" href="/app#/ask"><span data-ico="regulations"></span><h3 data-i18n="tool2"></h3><p data-i18n="tool2p"></p><span class="go" data-i18n="tool_go2"></span></a>
+    <a class="x-tool" href="/app#/dashboard"><span data-ico="followup"></span><h3 data-i18n="tool3"></h3><p data-i18n="tool3p"></p><span class="go" data-i18n="tool_go3"></span></a>
   </div>
 </section>
 
-<section class="band" id="how" style="padding-top:20px">
-  <span class="eyebrow" data-i18n="how_eyebrow"></span>
-  <h2 data-i18n="how_h"></h2>
-  <div class="steps">
-    <div class="card"><h4 data-i18n="s1"></h4><p data-i18n="s1p"></p></div>
-    <div class="card"><h4 data-i18n="s2"></h4><p data-i18n="s2p"></p></div>
-    <div class="card"><h4 data-i18n="s3"></h4><p data-i18n="s3p"></p></div>
-    <div class="card"><h4 data-i18n="s4"></h4><p data-i18n="s4p"></p></div>
-    <div class="card gate-step"><h4 data-i18n="s5"></h4><p data-i18n="s5p"></p></div>
-    <div class="card"><h4 data-i18n="s6"></h4><p data-i18n="s6p"></p></div>
-  </div>
+<!-- TEAM -->
+<section class="x-band" id="team">
+  <span class="x-eyebrow" data-i18n="team_eyebrow"></span>
+  <h2 class="x-h2" data-i18n="team_h"></h2>
+  <div class="x-team" id="teamGrid"></div>
 </section>
 
-<section class="trust" id="trust">
-  <div class="band">
-    <span class="eyebrow" data-i18n="trust_eyebrow"></span>
-    <h2 data-i18n="trust_h"></h2>
-    <div class="grid g-3" style="margin-top:24px">
-      <div class="card card-pad"><h3 data-i18n="t1"></h3><p data-i18n="t1p"></p></div>
-      <div class="card card-pad"><h3 data-i18n="t2"></h3><p data-i18n="t2p"></p></div>
-      <div class="card card-pad"><h3 data-i18n="t3"></h3><p data-i18n="t3p"></p></div>
+<!-- TRUST -->
+<section class="x-soft" id="trust">
+  <div class="x-band">
+    <span class="x-eyebrow" data-i18n="trust_eyebrow"></span>
+    <h2 class="x-h2" data-i18n="trust_h"></h2>
+    <div class="x-grid">
+      <div><span data-ico="source"></span><h3 data-i18n="t1"></h3><p data-i18n="t1p"></p></div>
+      <div><span data-ico="gate"></span><h3 data-i18n="t2"></h3><p data-i18n="t2p"></p></div>
+      <div><span data-ico="privacy"></span><h3 data-i18n="t3"></h3><p data-i18n="t3p"></p></div>
+      <div><span data-ico="auditor"></span><h3 data-i18n="t4"></h3><p data-i18n="t4p"></p></div>
+      <div><span data-ico="offline"></span><h3 data-i18n="t5"></h3><p data-i18n="t5p"></p></div>
+      <div><span data-ico="plug"></span><h3 data-i18n="t6"></h3><p data-i18n="t6p"></p></div>
     </div>
-    <div class="ctas" style="margin-top:34px"><a class="btn btn-gold" href="/app#/new" data-i18n="cta_start"></a></div>
   </div>
 </section>
-<footer class="foot" data-i18n="foot"></footer>
 
+<!-- CTA band -->
+<section class="x-cta">
+  <div class="x-band x-cta-in">
+    <h2 data-i18n="cta_h"></h2>
+    <a class="x-btn dark" href="/app#/try/S01"><span data-i18n="cta_s01b"></span><span class="sq" data-ico="arrow"></span></a>
+  </div>
+</section>
+
+<footer class="x-foot">
+  <div class="x-band x-foot-in">
+    <div><a class="brand" href="/"><img src="/assets/logo.svg" alt=""><span class="ar">حقك</span><b>HAQAK</b></a><p data-i18n="foot_about"></p></div>
+    <div><h4 data-i18n="foot_links"></h4><a href="/app#/new" data-i18n="cta_start"></a><a href="/app#/dashboard" data-i18n="nav_app"></a><a href="#how" data-i18n="nav_how"></a></div>
+    <div><h4 data-i18n="foot_src"></h4><a href="https://www.cbj.gov.jo/EN/Pages/Frequently_asked_financial_consumer_questions" target="_blank" rel="noopener" data-i18n="foot_s1"></a><span data-i18n="foot_s2"></span></div>
+    <div><h4 data-i18n="foot_team"></h4><p>BlossomsCraft · RoboCraft 2.0</p></div>
+  </div>
+  <p class="x-legal" data-i18n="foot"></p>
+</footer>
+
+<script src="/js/icons.js"></script>
 <script>
 const T = {
   ar: {
-    nav_how: "كيف يعمل", nav_trust: "الثقة والخصوصية", nav_app: "مساحة العمل",
+    nav_how: "كيف يعمل", nav_tools: "أدوات", nav_debate: "اختبار الشكوى", nav_team: "الفريق", nav_trust: "الثقة", nav_app: "مساحة العمل",
     eyebrow: "وكيل الحقوق المالية · الأردن",
-    hero_h1: "من الحيرة المالية <em>إلى الوضوح</em>.<br>من أدلة متناثرة إلى حقوق منظّمة.",
-    hero_lead: "صف مشكلتك مع البنك أو الجهة المالية بلغتك، وارفع وثائقك. يقرأ «حقك» المستندات، ويسترجع إرشادات البنك المركزي الأردني الرسمية، ويكشف الأدلة الناقصة، ويُعدّ ملف شكوى منظّماً — ولا يُنشئ شيئاً قبل موافقتك.",
-    cta_start: "ابدأ ملف شكوى", cta_s01: "جرّب الحالة التجريبية S01", cta_demo: "كل الحالات التجريبية",
-    hero_note: "يُعِدّ الملف فقط: لا يقدّم الشكاوى، ولا يتواصل مع المؤسسات، ولا يدخل إلى حساباتك.",
-    prob_eyebrow: "المشكلة", prob_h: "الشكوى المالية تبدأ بملف منظّم",
-    prob_p: "لحلّ نزاع على رسوم أو قسط أو شرط غير واضح، يحتاج العميل إلى معرفة مسار الشكوى الصحيح، وجمع الوثائق، وبناء تسلسل زمني، وكتابة الشكوى. هذه الخطوات متفرقة بين الإرشادات الرسمية، و«حقك» يسدّ فجوة الإعداد هذه.",
-    f1: "شكوى تلقّتها دائرة حماية المستهلك المالي خلال 2024", f1_src: "المصدر: تقرير حماية المستهلك المالي 2024، البنك المركزي الأردني، ص 9",
-    f2: "قيمة التعويضات التقريبية للعملاء في 2024",
-    f3_big: "حتى 30 يوماً", f3: "مدة رد مقدّم الخدمة قبل إمكانية التصعيد للبنك المركزي", f3_src: "المصدر: الأسئلة الشائعة للمستهلك المالي، البنك المركزي الأردني، س 8",
-    how_eyebrow: "كيف يعمل", how_h: "ست خطوات — والوكيل يتوقف دائماً لموافقتك",
-    s1: "1 · صف مشكلتك", s1p: "بلغتك: ماذا حدث، ومتى، والمبلغ، والجهة. أو جرّب حالة تجريبية.",
-    s2: "2 · ارفع وثائقك (اختياري)", s2p: "كشف حساب، عقد، رد البنك، إيصال. يقرؤها الوكيل مع رقم الصفحة، ويستخدم التعرّف الضوئي للمسح.",
-    s3: "3 · الوكيل يعمل", s3p: "يبني خطة خاصة بحالتك، ويبحث في إرشادات البنك المركزي الأردني، ويفحص الأدلة. ترى التقدّم مباشرة.",
-    s4: "4 · أجب عن أسئلته", s4p: "يسأل فقط عمّا ينقص، ولا يخترع الإجابات.",
-    s5: "5 · راجع ووافق — موافقة بشرية مطلوبة", s5p: "تراجع الحقائق والمسودة والمراجع وتعدّلها، ثم توافق صراحةً. لا شيء يُنشأ قبل ذلك.",
-    s6: "6 · نزّل التقرير", s6p: "تقرير PDF يُنشأ بعد موافقتك فقط، ويُتحقق منه آلياً.",
-    trust_eyebrow: "الثقة والخصوصية", trust_h: "مصمَّم ليكون صادقاً بشأن ما يعرفه وما لا يعرفه",
-    t1: "كل ادعاء له مصدر", t1p: "نميّز بين المصدر الرسمي، ومعلومات المستخدم، والحقائق المستخرجة، وتفسيرات النظام — في الواجهة وفي التقرير.",
-    t2: "بوابة موافقة حقيقية", t2p: "الخادم يرفض إنشاء التقرير دون موافقتك على النسخة نفسها التي راجعتها؛ أي تعديل لاحق يلغي الموافقة.",
-    t3: "بياناتك لديك", t3p: "يعمل محلياً ويحفظ الحالات على جهازك. العرض التجريبي يستخدم بيانات وهمية فقط.",
-    foot: "حقك HAQAK — مساعد لإعداد ملفات الشكاوى المالية. ليس جهة رقابية ولا بنكاً ولا استشارة قانونية. مشروع مسابقة RoboCraft 2.0."
+    hero_h1: "حقّك المالي،<br><em>بالدليل وبالرقم.</em>",
+    hero_lead: "صف مشكلتك مع البنك بكلماتك وارفع كشف حسابك. «حقك» يقرأ مستنداتك، ويحسب المبلغ المستحق لك سطراً سطراً، ويختبر شكواك أمام «محامي البنك» قبل أن تصل للبنك — ولا يُنشئ شيئاً قبل موافقتك.",
+    cta_start: "ابدأ ملفك", cta_s01: "جرّب الحالة التجريبية", cta_s01b: "جرّب الحالة التجريبية",
+    hero_note: "يُعِدّ الملف فقط: لا يقدّم الشكوى نيابةً عنك، ولا يدخل إلى حساباتك.",
+    doc_bank: "بنك روابي (وهمي)", doc_title: "كشف بطاقة · آذار 2026",
+    r_fee: "رسوم سنوية للبطاقة", r_shop: "مشتريات", r_pay: "دفعة مستلمة", r_late: "رسوم تأخير",
+    tag_dup: "مكررة", tag_ontime: "قبل الاستحقاق", tag_late: "غير مستحقة",
+    stamp_l: "المستحق لك", stamp_calc: "45.000 + 15.000",
+    doc_cap: "مثال من الحالة التجريبية — بيانات وهمية",
+    p1: "يقرأ مستنداتك", p1p: "كشوفات وعقود وردود البنك وإيصالات ممسوحة، مع رقم الصفحة لكل معلومة.",
+    p2: "يحسب حقك", p2p: "يعيد حساب كل رسم بالكود، ويُريك السطر الذي يثبت كل رقم.",
+    p3: "يختبر شكواك قبل البنك", p3p: "«محامي البنك» يعترض، والحَكَم لا يقبل إلا ما يثبته مستند أو نص رسمي.",
+    prob_eyebrow: "لماذا «حقك»", prob_h: "الشكوى القوية تبدأ بملف منظّم",
+    f1: "شكوى تلقّتها دائرة حماية المستهلك المالي في 2024", f2: "ديناراً تعويضات تقريبية للعملاء في 2024",
+    f3: "يوماً مهلة رد مقدّم الخدمة قبل التصعيد", f4: "وكلاء متخصصون يعملون على كل ملف",
+    f_src: "المصادر: تقرير حماية المستهلك المالي 2024 (ص 9) والأسئلة الشائعة للمستهلك المالي (س 8) — البنك المركزي الأردني.",
+    how_eyebrow: "كيف يعمل", how_h: "ست خطوات، والقرار الأخير لك",
+    s1: "صف مشكلتك", s1p: "بلغتك: ماذا حدث، ومتى، والمبلغ، والجهة.",
+    s2: "ارفع وثائقك", s2p: "كشف حساب، عقد، رد البنك، إيصال — حتى لو كانت صورة ممسوحة.",
+    s3: "فريق الوكلاء يعمل", s3p: "قراءة، بحث في نصوص البنك المركزي، إعادة حساب، ومناظرة مع محامي البنك. تشاهد كل ذلك مباشرة.",
+    s4: "أجب عمّا ينقص", s4p: "يسألك فقط عمّا يقوّي ملفك، ولا يخترع الإجابات.",
+    s5: "راجع ووافق", s5p: "تراجع الحقائق والمسودة وتعدّلها، ثم توافق صراحةً. لا شيء يُنشأ قبل ذلك.",
+    s6: "نزّل ملفك وتابعه", s6p: "تقرير PDF مع صفحات الأدلة مظلّلة، ثم وكيل المتابعة يعدّ مهلة الـ30 يوماً ويجهّز التصعيد للبنك المركزي إن لزم.",
+    deb_eyebrow: "اختبار الشكوى", deb_h: "قبل أن يعترض البنك، نعترض نحن",
+    deb_p: "وكيل يلعب دور البنك ويحاول رفض شكواك. وكيل آخر يرد بالأدلة. والحَكَم يقيس قوة الملف — فتعرف نقاط ضعفك قبل أن تقدّم شكواك.",
+    deb_t1: "كل رد يجب أن يستشهد بمستند أو نص رسمي", deb_t2: "الاستشهاد غير الموجود يُرفض تلقائياً", deb_t3: "ردود جاهزة تُرفق بشكواك",
+    who_bank: "محامي البنك", who_def: "محامي حقك", who_judge: "الحَكَم:",
+    c1: "الخصمان ليسا تكراراً — الثاني رسوم مستقلة.",
+    c2: "الكشف يُظهر نفس الوصف ونفس المبلغ مرتين، وشروط البطاقة تنص على أن الرسم يُستوفى مرة واحدة سنوياً.",
+    c2s: "كشف البطاقة · شروط البطاقة", c3: "مردود بالأدلة",
+    meter: "قوة الشكوى", chat_cap: "مثال من الحالة التجريبية S01",
+    tools_eyebrow: "أدوات بدون شكوى", tools_h: "مش لازم تكون عندك شكوى لتستفيد",
+    tool1: "افحص كشفك بثواني", tool1p: "ارفع كشف الشهر، والمدقّق بيطلّعلك أي رسوم مكررة أو غرامات مشبوهة وقديش إلك. ما بنحفظ ملفك.", tool_go1: "افحص الآن",
+    tool2: "اسأل عن حقك", tool2p: "سؤال بلغتك، وجواب من نصوص البنك المركزي الرسمية فقط، مع المصدر.", tool_go2: "اسأل",
+    tool3: "تابع ملفاتك", tool3p: "كل شكاواك بمكان واحد: كم يوم باقي لرد البنك، وشو الخطوة الجاية.", tool_go3: "ملفاتي",
+    team_eyebrow: "الفريق", team_h: "عشرة وكلاء، لكل واحد دور واضح",
+    trust_eyebrow: "الثقة والخصوصية", trust_h: "صادق بشأن ما يعرفه وما لا يعرفه",
+    t1: "لكل ادعاء مصدر", t1p: "نميّز بين النص الرسمي، وأقوالك، والحقائق المستخرجة، وتفسيرات النظام.",
+    t2: "بوابة موافقة حقيقية", t2p: "الخادم يرفض إنشاء التقرير دون موافقتك على النسخة نفسها التي راجعتها.",
+    t3: "حارس الخصوصية", t3p: "الاسم ورقم البطاقة والهاتف والرقم الوطني تُخفى قبل أن يصل أي نص لنموذج ذكاء اصطناعي.",
+    t4: "حساب لا تخمين", t4p: "المبالغ تُحسب بالكود من سطور الكشف، لا يقدّرها نموذج لغوي.",
+    t5: "يعمل دون إنترنت", t5p: "محرك محلي كامل عند غياب الشبكة أو مفاتيح الذكاء الاصطناعي.",
+    t6: "متصل بمساعدك الذكي", t6p: "أدوات «حقك» متاحة لأي مساعد يدعم بروتوكول MCP.",
+    cta_h: "عندك رسوم مش مفهومة؟ جهّز ملفك بدقائق.",
+    foot_about: "مساعد لإعداد ملفات الشكاوى المالية في الأردن.", foot_links: "روابط", foot_src: "مصادر رسمية",
+    foot_s1: "البنك المركزي الأردني — الأسئلة الشائعة", foot_s2: "تقرير حماية المستهلك المالي 2024", foot_team: "الفريق",
+    foot: "«حقك» ليس جهة رقابية ولا بنكاً ولا استشارة قانونية. البيانات في العرض التجريبي وهمية."
   },
   en: {
-    nav_how: "How it works", nav_trust: "Trust & privacy", nav_app: "Workspace",
+    nav_how: "How it works", nav_tools: "Tools", nav_debate: "Stress test", nav_team: "Team", nav_trust: "Trust", nav_app: "Workspace",
     eyebrow: "Financial Rights Agent · Jordan",
-    hero_h1: "From financial confusion <em>to clarity</em>.<br>From scattered evidence to organised rights.",
-    hero_lead: "Describe your problem with a bank or financial company in your own words and upload your documents. HAQAK reads them, retrieves official Central Bank of Jordan guidance, finds missing evidence and prepares an organised complaint file — and generates nothing until you approve.",
-    cta_start: "Start a complaint file", cta_s01: "Try sample case S01", cta_demo: "All sample cases",
-    hero_note: "It only prepares the file: it never submits complaints, contacts institutions or accesses your accounts.",
-    prob_eyebrow: "The problem", prob_h: "A financial complaint starts with an organised file",
-    prob_p: "To resolve a dispute over fees, installments or unclear terms, a customer must find the right complaint route, collect documents, build a timeline and write the complaint. These steps are scattered across official guidance. HAQAK closes this preparation gap.",
-    f1: "complaints received by the CBJ Financial Consumer Protection Department in 2024", f1_src: "Source: CBJ Financial Consumer Protection Report 2024, p. 9",
-    f2: "approximate compensation paid to customers in 2024",
-    f3_big: "Up to 30 days", f3: "for the provider's response before a complaint can be escalated to the CBJ", f3_src: "Source: CBJ Frequently Asked Financial Consumer Questions, Q8",
-    how_eyebrow: "How it works", how_h: "Six steps — and the agent always stops for your approval",
-    s1: "1 · Describe your problem", s1p: "In your own words: what happened, when, the amount, the institution. Or try a sample case.",
-    s2: "2 · Upload documents (optional)", s2p: "Statement, contract, the bank's reply, a receipt. The agent reads them with page numbers; OCR for scans.",
-    s3: "3 · The agent works", s3p: "Builds a plan for your case, searches official Central Bank of Jordan guidance and checks the evidence. You watch it live.",
-    s4: "4 · Answer its questions", s4p: "It asks only for what is missing, and never invents answers.",
-    s5: "5 · Review & approve — human approval required", s5p: "You review and edit the facts, draft and references, then approve explicitly. Nothing is generated before that.",
-    s6: "6 · Download the report", s6p: "A PDF report generated only after your approval, then automatically verified.",
-    trust_eyebrow: "Trust & privacy", trust_h: "Designed to be honest about what it knows — and what it doesn't",
-    t1: "Every claim has a source", t1p: "Official sources, user statements, extracted facts and system interpretations are labelled separately — in the app and in the report.",
-    t2: "A real approval gate", t2p: "The server refuses to generate a report unless you approved the exact version you reviewed; any later edit withdraws the approval.",
-    t3: "Your data stays with you", t3p: "Runs locally and stores cases on your machine. The demo uses fictional data only.",
-    foot: "HAQAK — a financial complaint-preparation assistant. Not a regulator, bank or legal advice. RoboCraft 2.0 competition project."
+    hero_h1: "Your financial rights,<br><em>proven and calculated.</em>",
+    hero_lead: "Describe your problem with the bank in your own words and upload your statement. HAQAK reads your documents, calculates what you are owed line by line, and stress-tests your complaint against the “Bank's Advocate” before the bank ever sees it — and creates nothing until you approve.",
+    cta_start: "Start your file", cta_s01: "Try the sample case", cta_s01b: "Try the sample case",
+    hero_note: "It only prepares the file: it never submits complaints for you or accesses your accounts.",
+    doc_bank: "Rawabi Bank (fictional)", doc_title: "Card statement · March 2026",
+    r_fee: "Annual card fee", r_shop: "Purchase", r_pay: "Payment received", r_late: "Late payment fee",
+    tag_dup: "duplicate", tag_ontime: "before due date", tag_late: "not due",
+    stamp_l: "You are owed", stamp_calc: "45.000 + 15.000",
+    doc_cap: "Example from the sample case — fictional data",
+    p1: "Reads your documents", p1p: "Statements, contracts, bank replies and scanned receipts — every fact with its page.",
+    p2: "Calculates what you're owed", p2p: "Recalculates every charge in code and shows the line that proves each number.",
+    p3: "Tests your complaint first", p3p: "The Bank's Advocate objects; the Judge accepts only what a document or official text proves.",
+    prob_eyebrow: "Why HAQAK", prob_h: "A strong complaint starts with an organised file",
+    f1: "complaints received by the CBJ consumer-protection department in 2024", f2: "JOD approximate compensation to customers in 2024",
+    f3: "days for the provider to respond before escalation", f4: "specialised agents work on every file",
+    f_src: "Sources: CBJ Financial Consumer Protection Report 2024 (p. 9) and CBJ Financial Consumer FAQ (Q8).",
+    how_eyebrow: "How it works", how_h: "Six steps — the final decision is yours",
+    s1: "Describe your problem", s1p: "In your words: what happened, when, how much, which institution.",
+    s2: "Upload your documents", s2p: "Statement, contract, the bank's reply, a receipt — even a scanned photo.",
+    s3: "The agent team works", s3p: "Reading, official CBJ search, recalculation and a debate with the Bank's Advocate — live.",
+    s4: "Answer what's missing", s4p: "It asks only what strengthens your file, and never invents answers.",
+    s5: "Review and approve", s5p: "Review and edit the facts and draft, then approve explicitly. Nothing is created before that.",
+    s6: "Download and follow up", s6p: "A PDF with the evidence pages highlighted; then the Follow-up Agent counts the 30-day window and prepares the CBJ escalation if needed.",
+    deb_eyebrow: "Stress test", deb_h: "Before the bank objects, we do",
+    deb_p: "One agent plays the bank and tries to reject your complaint. Another answers with evidence. The Judge measures the file's strength — so you know your weak points before you submit.",
+    deb_t1: "Every answer must cite a document or an official text", deb_t2: "Citations that don't exist are rejected automatically", deb_t3: "Prepared answers are attached to your complaint",
+    who_bank: "Bank's Advocate", who_def: "Haqak Defender", who_judge: "Judge:",
+    c1: "The two charges are not a duplicate — the second is a separate fee.",
+    c2: "The statement shows the same description and amount twice, and the card terms say the fee is charged once per year.",
+    c2s: "card statement · card terms", c3: "rebutted with evidence",
+    meter: "Complaint strength", chat_cap: "Example from sample case S01",
+    tools_eyebrow: "Tools without a complaint", tools_h: "You don't need a complaint to benefit",
+    tool1: "Check a statement in seconds", tool1p: "Upload this month's statement; the Auditor finds duplicate charges or suspicious fees and what you're owed. Nothing is stored.", tool_go1: "Check now",
+    tool2: "Ask about your rights", tool2p: "A question in your words, answered only from official CBJ texts, with the source.", tool_go2: "Ask",
+    tool3: "Track your files", tool3p: "All your complaints in one place: days left for the bank to reply and the next step.", tool_go3: "My files",
+    team_eyebrow: "The team", team_h: "Ten agents, each with one clear job",
+    trust_eyebrow: "Trust & privacy", trust_h: "Honest about what it knows — and what it doesn't",
+    t1: "Every claim has a source", t1p: "Official text, your statements, extracted facts and system interpretations are labelled apart.",
+    t2: "A real approval gate", t2p: "The server refuses to build the report unless you approved the exact version you reviewed.",
+    t3: "Privacy Guard", t3p: "Names, card numbers, phones and national IDs are masked before any text reaches an AI model.",
+    t4: "Calculated, not guessed", t4p: "Amounts are computed in code from statement lines, never estimated by a language model.",
+    t5: "Works offline", t5p: "A complete local engine when there is no network or AI key.",
+    t6: "Plugs into your AI assistant", t6p: "HAQAK's tools are available to any assistant that supports MCP.",
+    cta_h: "Charges you don't understand? Prepare your file in minutes.",
+    foot_about: "A complaint-preparation assistant for financial consumers in Jordan.", foot_links: "Links", foot_src: "Official sources",
+    foot_s1: "Central Bank of Jordan — FAQ", foot_s2: "Financial Consumer Protection Report 2024", foot_team: "Team",
+    foot: "HAQAK is not a regulator, a bank or legal advice. Sample data is fictional."
   }
 };
+const TEAM = [["orchestrator", "المنسّق", "Orchestrator", "يفهم الهدف ويخطط ويوزّع المهام", "Understands the goal, plans and assigns"],
+  ["privacy", "حارس الخصوصية", "Privacy Guard", "يخفي بياناتك الشخصية قبل أي نموذج", "Masks personal data before any model"],
+  ["documents", "قارئ المستندات", "Document Reader", "نص + تعرّف ضوئي مع رقم الصفحة", "Text + OCR, with page numbers"],
+  ["regulations", "خبير الأنظمة", "Regulations Expert", "نصوص البنك المركزي الرسمية", "Official CBJ texts"],
+  ["auditor", "المدقّق المالي", "Financial Auditor", "يعيد حساب الرسوم بالكود", "Recalculates charges in code"],
+  ["bank_advocate", "محامي البنك", "Bank's Advocate", "يحاول رفض شكواك", "Tries to reject your complaint"],
+  ["defender", "محامي حقك", "Haqak Defender", "يرد بالأدلة فقط", "Answers with evidence only"],
+  ["judge", "الحَكَم", "Judge", "يقيس قوة الملف", "Scores the file's strength"],
+  ["drafter", "وكيل الصياغة", "Drafter", "يكتب من الحقائق المتحقق منها", "Writes from verified facts"],
+  ["followup", "وكيل المتابعة", "Follow-up Agent", "يتابع مهلة رد البنك ويجهّز التصعيد", "Tracks the bank's deadline, prepares escalation"]];
 function apply(lang) {
   localStorage.setItem("haqak_lang", lang);
   document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
   document.querySelectorAll("[data-i18n]").forEach(el => el.textContent = T[lang][el.dataset.i18n] || "");
   document.querySelectorAll("[data-i18n-html]").forEach(el => el.innerHTML = T[lang][el.dataset.i18nHtml] || "");
   document.getElementById("langBtn").textContent = lang === "ar" ? "English" : "العربية";
+  const ar = lang === "ar";
+  document.getElementById("teamGrid").innerHTML = TEAM.map(([id, a, e, ra, re]) =>
+    `<div class="m"><span class="mi">${icon(id)}</span><div><b>${ar ? a : e}</b><span>${ar ? ra : re}</span></div></div>`).join("");
 }
+document.querySelectorAll("[data-ico]").forEach(el => el.innerHTML = icon(el.dataset.ico));
 let lang = localStorage.getItem("haqak_lang") || "ar";
 apply(lang);
 document.getElementById("langBtn").onclick = () => { lang = lang === "ar" ? "en" : "ar"; apply(lang); };
+// reveal on scroll (no library)
+const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add("in")), { threshold: .15 });
+document.querySelectorAll(".x-band, .x-promise-in, .x-chat").forEach(el => { el.classList.add("rv"); io.observe(el); });
 </script>
 </body>
 </html>

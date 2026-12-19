@@ -2,6 +2,12 @@
 
 <div dir="rtl">
 
+
+> **New — multi-agent upgrade:** 10 cooperating agents with a live Agents board, a Financial Auditor
+> ("how much are you owed?"), a Bank's Advocate vs Defender debate scored by a Judge, a Privacy Guard,
+> free AI providers (Gemini / Groq) with automatic fallback, and an MCP server.
+> See [docs/MULTI_AGENT.md](docs/MULTI_AGENT.md).
+
 ## ملخص بالعربية
 
 **«حقك»** وكيل ذكاء اصطناعي يساعد المستهلك في الأردن على **إعداد** ملف شكوى مالية ضد بنك أو جهة مالية. تصف مشكلتك بالعربية أو الإنجليزية وترفع وثائقك (كشف حساب، عقد، رد البنك، إيصال)، فيقوم الوكيل بما يلي:

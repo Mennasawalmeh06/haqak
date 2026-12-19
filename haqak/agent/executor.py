@@ -21,8 +21,11 @@ import traceback
 
 from haqak import store
 from haqak.agent import llm
+from haqak.agent.agents import HANDOFF, TOOL_AGENT, current_agent
+from haqak.agent.audit import audit_amounts
+from haqak.agent.debate import prepared_answers_section, run_debate
 from haqak.agent.drafting import draft_offline, draft_with_claude
-from haqak.agent.events import emit
+from haqak.agent.events import emit, message
 from haqak.agent.evidence import (build_questions, collect_facts, consistency_checks, escalation_assessment,
                                   evaluate_evidence)
 from haqak.agent.planning import TOOL_LABELS_AR, insert_after, new_step
@@ -124,6 +127,44 @@ def _build_timeline(case: dict, step: dict, t0: float) -> str | None:
          f"تم بناء التسلسل الزمني: {len(case['timeline'])} حدثاً", {"tool": tool},
          duration_ms=(time.perf_counter() - t0) * 1000)
 
+def _audit_amounts(case: dict, step: dict, t0: float) -> str | None:
+    """Financial Auditor: recompute charged vs due for every finding, with proof rows."""
+    tool = step["tool"]
+    emit(case, "tool_call", "Calling audit_amounts (Decimal recalculation)", "إعادة حساب المبالغ بالكود",
+         {"tool": tool, "args": {"observations": [o["type"] for o in case.get("observations") or []]}}, status="running")
+    case["audit"] = audit_amounts(case)
+    a = case["audit"]
+    step["result"] = {"items": len(a["items"]), "total_owed": a["total_owed"], "currency": a["currency"]}
+    emit(case, "tool_result", f"Amount owed to the customer: {a['total_owed']} {a['currency']} ({len(a['items'])} finding(s))",
+         f"المبلغ المستحق للعميل: {a['total_owed']} {a['currency']} ({len(a['items'])} بند)",
+         {"tool": tool, **step["result"], "calculations": [i["calculation_en"] for i in a["items"]]},
+         duration_ms=(time.perf_counter() - t0) * 1000)
+    if a["items"]:
+        message(case, "auditor", "bank_advocate",
+                f"Recalculated: the customer is owed {a['total_owed']} {a['currency']}. Try to reject that.",
+                f"أعدت الحساب: للعميل {a['total_owed']} {a['currency']}. حاول ترفض هذا.", {"kind": "handoff"})
+
+
+def _bank_debate(case: dict, step: dict, t0: float) -> str | None:
+    """Bank's Advocate vs Defender, scored by the Judge (see haqak.agent.debate)."""
+    tool = step["tool"]
+    emit(case, "tool_call", "Debate started: Bank's Advocate vs Haqak Defender", "بدأت المناظرة: محامي البنك ضد محامي حقك",
+         {"tool": tool}, status="running", agent="judge")
+    d = run_debate(case)
+    case["debate"] = d
+    counts = {}
+    for r in d["rounds"]:
+        counts[r["verdict"]] = counts.get(r["verdict"], 0) + 1
+    step["result"] = {"score": d["score"], "level": d["level"], "rounds": len(d["rounds"]), "verdicts": counts}
+    prev = d.get("previous_score")
+    trend_en = f" (was {prev}%)" if prev is not None and prev != d["score"] else ""
+    trend_ar = f" (كان {prev}٪)" if prev is not None and prev != d["score"] else ""
+    emit(case, "tool_result", f"Complaint strength: {d['score']}% — {d['label_en']}{trend_en}",
+         f"قوة الشكوى: {d['score']}٪ — {d['label_ar']}{trend_ar}", {"tool": tool, **step["result"], "ai": d.get("ai")},
+         status="ok" if d["level"] == "strong" else "warning", duration_ms=(time.perf_counter() - t0) * 1000,
+         agent="judge")
+
+
 def _request_clarification(case: dict, step: dict, t0: float) -> str | None:
     """Pause with questions for missing/uncertain items (only once per run)."""
     qs = build_questions(case)
@@ -146,10 +187,15 @@ def _draft_complaint(case: dict, step: dict, t0: float) -> str | None:
         try:
             draft, meta = draft_with_claude(case)
         except llm.LLMError as exc:
-            emit(case, "fallback", "Claude drafting failed — template used", "تعذّرت الصياغة عبر Claude — استخدام القالب",
+            emit(case, "fallback", "AI drafting failed — template used", "تعذّرت الصياغة بالذكاء الاصطناعي — استخدام القالب",
                  {"reason": str(exc)}, status="warning")
     if draft is None:
         draft = draft_offline(case)
+    annex = prepared_answers_section(case)
+    if annex:
+        draft["body"] = draft["body"].rstrip() + "\n" + annex
+        draft["prepared_answers"] = sum(1 for r in (case.get("debate") or {}).get("rounds", [])
+                                        if r["verdict"] == "rebutted")
     case["draft"] = draft
     step["result"] = {"engine": draft["engine"], "chars": len(draft["body"]),
                       "grounding_warnings": draft.get("grounding_warnings", [])}
@@ -177,6 +223,8 @@ HANDLERS = {
     "search_cbj_guidance": _search_cbj_guidance,
     "check_evidence": _check_evidence,
     "build_timeline": _build_timeline,
+    "audit_amounts": _audit_amounts,
+    "bank_debate": _bank_debate,
     "request_clarification": _request_clarification,
     "draft_complaint": _draft_complaint,
     "human_approval": _human_approval,
@@ -192,6 +240,14 @@ def run_step(case: dict, step: dict) -> str:
     t0 = time.perf_counter()
     title_ar = TOOL_LABELS_AR.get(tool, tool)
     handler = HANDLERS.get(tool)
+    agent = TOOL_AGENT.get(tool, "orchestrator")
+    if tool in HANDOFF:
+        en, ar = HANDOFF[tool]
+        doc = next((d["filename"] for d in case["documents"] if d["id"] == step.get("doc_id")), "")
+        target = "bank_advocate" if tool == "bank_debate" else agent
+        message(case, "orchestrator", target, en.format(doc=doc, query=step.get("query", "")[:70]),
+                ar.format(doc=doc, query=step.get("query", "")[:70]), {"kind": "handoff", "step": step["id"]})
+    token = current_agent.set(agent)
     try:
         if handler and handler(case, step, t0) == PAUSE:
             return PAUSE
@@ -203,6 +259,8 @@ def run_step(case: dict, step: dict) -> str:
              f"فشلت الخطوة {step['id']} ({title_ar})", {"error": str(exc)[:300],
                                                        "trace": traceback.format_exc()[-800:]}, status="error")
         return CONTINUE
+    finally:
+        current_agent.reset(token)
     step["status"] = "done"
     store.save(case)
     return CONTINUE
