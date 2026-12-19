@@ -291,7 +291,7 @@ const AG = (id) => (S.agents || []).find(a => a.id === id) || { id, en: id, ar: 
 const agName = (id) => { const a = AG(id); return lang === "ar" ? a.ar : a.en; };
 function msgBubble(e) {
   const d = e.detail || {}, a = AG(d.from || e.agent);
-  return `<div class="msg k-${esc(d.kind || "info")} st-${esc(e.status)}"><div class="msg-who"><span class="msg-av">${a.icon}</span>
+  return `<div class="msg k-${esc(d.kind || "info")} st-${esc(e.status)}"><div class="msg-who"><span class="msg-av">${icon(a.id)}</span>
     <b>${esc(agName(a.id))}</b>${d.to ? ` <span class="msg-to">→ ${esc(agName(d.to))}</span>` : ""}</div>
     <div class="msg-t" dir="auto">${esc(lang === "ar" ? e.title_ar : e.title_en)}</div></div>`;
 }
@@ -308,7 +308,7 @@ function renderLive(c) {
       <div class="now">${esc(last ? (lang === "ar" ? last.title_ar : last.title_en) : t("live_wait"))}</div></div>
       ${plan.length ? `<span class="live-count"><span class="num">${done}/${plan.length}</span> ${t("steps_done")}</span>` : ""}</div>
     <div class="agents">${(S.agents || []).map(a => `<div class="ag ${talking.has(a.id) || (last && last.agent === a.id) ? "on" : recent.has(a.id) ? "warm" : used.has(a.id) ? "used" : ""}"
-        title="${esc(lang === "ar" ? a.role_ar : a.role_en)}"><div class="ag-av">${a.icon}</div><div class="ag-n">${esc(lang === "ar" ? a.ar : a.en)}</div></div>`).join("")}</div>
+        title="${esc(lang === "ar" ? a.role_ar : a.role_en)}"><div class="ag-av">${icon(a.id)}</div><div class="ag-n">${esc(lang === "ar" ? a.ar : a.en)}</div></div>`).join("")}</div>
     <div class="talk"><div class="talk-h">${t("team_talk")}</div>${msgs.length ? msgs.map(msgBubble).join("") : `<div class="muted small">${t("team_idle")}</div>`}</div></div>
     ${plan.length ? `<ol class="prog">${plan.map(s => `<li class="prog-step ${esc(s.status)}"><span class="pi">${{ done: "✓", running: "…", waiting: "!", failed: "×" }[s.status] || ""}</span>
       <span>${esc(t("tools." + s.tool))}${s.origin === "replan" ? ` <span class="origin">${t("replan")}</span>` : ""}</span></li>`).join("")}</ol>` : ""}`;
@@ -325,14 +325,14 @@ function resultsHero(c) {
   const a = c.audit, d = c.debate;
   if (!a && !d) return "";
   const L = lang === "ar" ? "ar" : "en";
-  const owed = a ? `<div class="card rcard owed"><div class="rcard-h">💰 ${t("owed_title")}</div>
+  const owed = a ? `<div class="card rcard owed"><div class="rcard-h">${icon("coins")} ${t("owed_title")}</div>
       ${a.items.length ? `<div class="big-num num">${esc(a.total_owed)} <span>${esc(a.currency)}</span></div><div class="muted small">${t("owed_sub")}</div>
       <div class="owed-items">${a.items.map(i => `<div class="owed-it"><div class="row wrap"><b class="grow">${esc(i["title_" + L])}</b><span class="num owed-v">${esc(i.owed)} ${esc(i.currency)}</span></div>
         <div class="tiny muted num" dir="auto">${esc(i["calculation_" + L])}</div>
-        <div class="row wrap" style="gap:6px;margin-top:4px">${i.proof.filter(p => p.doc_id).map(p => `<button class="btn btn-ghost btn-sm" data-proof="${esc(p.fact_id)}" type="button">${t("proof")} · <span class="ltr">${esc((p.snippet.match(/\d{1,2}\/\d{1,2}\/\d{4}/) || [""])[0] || p.source)}${p.page ? " · p." + p.page : ""}</span></button>`).join("")}</div></div>`).join("")}</div>`
+        <div class="row wrap" style="gap:6px;margin-top:4px">${i.proof.filter(p => p.doc_id).map(p => `<button class="btn btn-ghost btn-sm" data-proof="${esc(p.fact_id)}" type="button">${icon("clip")} ${t("proof")} · <span class="ltr">${esc((p.snippet.match(/\d{1,2}\/\d{1,2}\/\d{4}/) || [""])[0] || p.source)}${p.page ? " · p." + p.page : ""}</span></button>`).join("")}</div></div>`).join("")}</div>`
       : `<div class="muted">${t("owed_none")}</div>`}</div>` : "";
   const prev = d && d.previous_score != null && d.previous_score !== d.score ? d.previous_score : null;
-  const strength = d ? `<div class="card rcard strength"><div class="rcard-h">🛡️ ${t("strength_title")}</div>
+  const strength = d ? `<div class="card rcard strength"><div class="rcard-h">${icon("defender")} ${t("strength_title")}</div>
       <div class="row" style="gap:16px;align-items:center">${gauge(d.score, d.level)}<div><div class="lvl lv-${esc(d.level)}">${esc(d["label_" + L])}</div>
         ${prev != null ? `<div class="trend num">${t("was")} ${prev}% → ${d.score}%</div>` : ""}<div class="muted small">${t("strength_sub")}</div>
         <button class="btn btn-ghost btn-sm" data-goto="debate" type="button" style="margin-top:8px">${t("see_debate")}</button></div></div></div>` : "";
@@ -349,17 +349,17 @@ function wireProof(c) {
 // ------------------------------------------------------------------ debate tab
 function tabDebate(c) {
   const d = c.debate, L = lang === "ar" ? "ar" : "en";
-  const icon = { rebutted: "✅", fixed: "✅", partial: "⚠️", conceded: "❌" };
+  const vmark = { rebutted: "✓", fixed: "✓", partial: "!", conceded: "✕" };
   $("#tabBody").innerHTML = `<p class="muted small" style="margin-top:0">${t("debate_intro")}</p>
     <div class="debate">${d.rounds.map(r => `<div class="round">
-      <div class="bubble bank"><div class="msg-who"><span class="msg-av">${AG("bank_advocate").icon}</span><b>${esc(agName("bank_advocate"))}</b>
+      <div class="bubble bank"><div class="msg-who"><span class="msg-av">${icon("bank_advocate")}</span><b>${esc(agName("bank_advocate"))}</b>
         <span class="ltr tiny muted">${esc(r.id)}</span>${r.origin === "ai" ? ` <span class="chip pv-ai_interpretation">${t("ai_origin")}</span>` : ""}</div>
         <div dir="auto">${esc(r["objection_" + L])}</div></div>
-      ${r["rebuttal_" + L] ? `<div class="bubble def"><div class="msg-who"><span class="msg-av">${AG("defender").icon}</span><b>${esc(agName("defender"))}</b></div>
+      ${r["rebuttal_" + L] ? `<div class="bubble def"><div class="msg-who"><span class="msg-av">${icon("defender")}</span><b>${esc(agName("defender"))}</b></div>
         <div dir="auto">${esc(r["rebuttal_" + L])}</div>
         ${r.cited.length ? `<div class="cites"><span class="tiny muted">${t("cited")}:</span> ${r.cited.map(x => `<button type="button" class="chip pv-${x.provenance === "ai_recalculation" ? "ai_interpretation" : esc(x.provenance)} ${c.facts.find(f => f.id === x.id && f.doc_id) ? "clickable" : ""}" ${c.facts.find(f => f.id === x.id && f.doc_id) ? `data-proof="${esc(x.id)}"` : ""} title="${esc(x.label)}"><span class="ltr">${esc(x.id)}</span></button>`).join(" ")}</div>` : ""}
         ${r.rejected_citations && r.rejected_citations.length ? `<div class="tiny" style="color:var(--red)">✗ <span class="ltr">${esc(r.rejected_citations.join(", "))}</span></div>` : ""}</div>` : ""}
-      <div class="verdict v-${esc(r.verdict)}"><span class="msg-av">${AG("judge").icon}</span> <b>${esc(agName("judge"))}:</b> ${icon[r.verdict]} ${t("v_" + r.verdict)}
+      <div class="verdict v-${esc(r.verdict)}"><span class="msg-av">${icon("judge")}</span> <b>${esc(agName("judge"))}:</b> <span class="vm">${vmark[r.verdict]}</span> ${t("v_" + r.verdict)}
         ${["partial", "conceded"].includes(r.verdict) && r["fix_" + L] ? `<span class="fix"> — <b>${t("fix")}:</b> ${esc(r["fix_" + L])}</span>` : ""}</div>
     </div>`).join("")}</div>`;
   wireProof(c);

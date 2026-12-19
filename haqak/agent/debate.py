@@ -319,10 +319,10 @@ def run_debate(case: dict) -> dict:
         if verdict == "partial" and r.get("pushback_en"):
             message(case, "bank_advocate", "defender", r["pushback_en"], r["pushback_ar"],
                     {"round": r["id"], "kind": "pushback"}, status="warning")
-        v_ar = {"rebutted": "مردود بالأدلة ✅", "fixed": "عولج في الملف ✅", "partial": "مردود جزئياً ⚠️",
-                "conceded": "نقطة ضعف ❌"}[verdict]
-        v_en = {"rebutted": "rebutted with evidence ✅", "fixed": "handled in the file ✅",
-                "partial": "partly answered ⚠️", "conceded": "weak point ❌"}[verdict]
+        v_ar = {"rebutted": "مردود بالأدلة ✓", "fixed": "عولج في الملف ✓", "partial": "مردود جزئياً !",
+                "conceded": "نقطة ضعف ✕"}[verdict]
+        v_en = {"rebutted": "rebutted with evidence ✓", "fixed": "handled in the file ✓",
+                "partial": "partly answered !", "conceded": "weak point ✕"}[verdict]
         message(case, "judge", "orchestrator", f"Verdict {r['id']}: {v_en}"
                 + (f" — fix: {r['fix_en']}" if verdict in ("conceded", "partial") and r["fix_en"] else ""),
                 f"حكم {r['id']}: {v_ar}" + (f" — الحل: {r['fix_ar']}" if verdict in ("conceded", "partial") and r["fix_ar"] else ""),
