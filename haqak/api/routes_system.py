@@ -7,6 +7,7 @@ from fastapi import APIRouter
 
 from haqak import __version__, config, store
 from haqak.agent import llm
+from haqak.agent.agents import public_agents
 from haqak.tools import extraction
 from haqak.tools.retrieval import retriever, search_cbj_guidance
 
@@ -42,3 +43,9 @@ def kb_search(q: str, k: int = 4):
 @router.get("/api/kb/sources")
 def kb_sources():
     return json.loads(config.KB_MANIFEST_FILE.read_text(encoding="utf-8"))
+
+
+@router.get("/api/agents")
+def agents():
+    """The agent team shown on the Agents board."""
+    return public_agents()

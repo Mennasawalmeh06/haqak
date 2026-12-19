@@ -36,8 +36,46 @@ def _credentials_present() -> bool:
     return os.path.isdir(os.path.expanduser("~/.config/anthropic"))
 
 
+def _provider_keys() -> dict[str, bool]:
+    return {"gemini": bool(os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")),
+            "groq": bool(os.environ.get("GROQ_API_KEY"))}
+
+
+def providers() -> list[str]:
+    """Providers to try, in order. Gemini and Groq have free tiers; Claude is the paid option."""
+    if config.LLM_MODE == "offline":
+        return []
+    wanted = config.LLM_PROVIDER
+    order = ["gemini", "groq", "claude"] if wanted == "auto" else [wanted]
+    keys = _provider_keys()
+    out = []
+    for p in order:
+        if p in _dead:
+            continue
+        if p in keys and keys[p]:
+            out.append(p)
+        elif p == "claude" and _claude_ok():
+            out.append(p)
+    return out
+
+
+_dead: set[str] = set()  # providers whose key was rejected in this process
+_claude_state: dict = {"checked": False, "ok": False}
+
+
+def _claude_ok() -> bool:
+    if not _claude_state["checked"]:
+        try:
+            import anthropic  # noqa: F401
+            sdk = True
+        except Exception:  # pragma: no cover
+            sdk = False
+        _claude_state.update(ok=sdk and _credentials_present(), checked=True)
+    return _claude_state["ok"]
+
+
 def status() -> dict:
-    """Whether Claude can be used, decided once per process.
+    """Whether an AI provider can be used, decided once per process.
 
     The result is published (``checked = True``) only after it is computed, under a lock: the first
     ``import anthropic`` can take seconds, and a concurrent caller must wait for the real answer
@@ -49,25 +87,27 @@ def status() -> dict:
                 if config.LLM_MODE == "offline":
                     available, reason = False, "HAQAK_LLM_MODE=offline"
                 else:
-                    try:
-                        import anthropic  # noqa: F401
-                        sdk = True
-                    except Exception:  # pragma: no cover
-                        sdk = False
-                    if not sdk:
-                        available, reason = False, "anthropic SDK not installed"
-                    elif _credentials_present():
-                        available, reason = True, "credentials found"
+                    _claude_state["checked"] = False
+                    found = providers()
+                    if found:
+                        available, reason = True, "credentials found: " + ", ".join(found)
                     else:
-                        available, reason = False, "no Claude credentials (set ANTHROPIC_API_KEY)"
+                        available, reason = False, ("no AI credentials (set GEMINI_API_KEY, GROQ_API_KEY "
+                                                    "or ANTHROPIC_API_KEY)")
                 _status.update(available=available, reason=reason, checked=True)
-    return {**_status, "model": config.LLM_MODEL if _status["available"] else None,
-            "mode": "claude" if _status["available"] else "offline"}
+    found = providers() if _status["available"] else []
+    model = None
+    if found:
+        model = {"gemini": config.GEMINI_MODEL, "groq": config.GROQ_MODEL, "claude": config.LLM_MODEL}[found[0]]
+    return {**_status, "model": model, "providers": found,
+            "mode": found[0] if found else "offline", "pii_masking": config.PII_MASKING}
 
 
-def mark_unavailable(reason: str) -> None:
-    """Called after an authentication failure so later steps go straight to offline mode."""
-    _status.update(checked=True, available=False, reason=reason)
+def mark_unavailable(reason: str, provider: str = "claude") -> None:
+    """Called after an authentication failure so later steps skip that provider."""
+    _dead.add(provider)
+    if not providers():
+        _status.update(checked=True, available=False, reason=reason)
 
 
 def _get_client():
@@ -78,10 +118,8 @@ def _get_client():
     return _client
 
 
-def json_call(system: str, user: str, schema: dict, max_tokens: int = 8000) -> tuple[dict, dict]:
+def _claude_call(system: str, user: str, schema: dict, max_tokens: int = 8000) -> tuple[dict, dict]:
     """Ask Claude for a JSON object matching `schema`. Returns (data, meta)."""
-    if not status()["available"]:
-        raise LLMError(_status["reason"])
     import anthropic
 
     client = _get_client()
@@ -98,7 +136,7 @@ def json_call(system: str, user: str, schema: dict, max_tokens: int = 8000) -> t
             fallbacks="default",
         )
     except anthropic.AuthenticationError as exc:
-        mark_unavailable("Claude authentication failed")
+        mark_unavailable("Claude authentication failed", "claude")
         raise LLMError("authentication failed") from exc
     except anthropic.PermissionDeniedError as exc:
         raise LLMError("permission denied for this model") from exc
@@ -129,3 +167,144 @@ def json_call(system: str, user: str, schema: dict, max_tokens: int = 8000) -> t
             "output_tokens": getattr(usage, "output_tokens", None),
             "elapsed_ms": round((time.perf_counter() - t0) * 1000)}
     return data, meta
+
+
+# ------------------------------------------------------------------ free providers (OpenAI-compatible)
+def _openai_compatible_call(provider: str, system: str, user: str, schema: dict,
+                            max_tokens: int) -> tuple[dict, dict]:
+    """Gemini (Google AI Studio) and Groq both expose an OpenAI-compatible chat endpoint.
+
+    JSON mode is requested and the schema is given in the system prompt; the answer is then
+    checked against the schema's required keys (and enums) before the agent may use it."""
+    import httpx
+
+    if provider == "gemini":
+        base, model = config.GEMINI_BASE_URL, config.GEMINI_MODEL
+        key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
+    else:
+        base, model, key = config.GROQ_BASE_URL, config.GROQ_MODEL, os.environ.get("GROQ_API_KEY")
+    sys_prompt = (system + "\n\nReturn ONLY one JSON object (no markdown) that matches this JSON schema:\n"
+                  + json.dumps(schema, ensure_ascii=False))
+    body = {"model": model, "max_tokens": max_tokens, "temperature": 0.2,
+            "response_format": {"type": "json_object"},
+            "messages": [{"role": "system", "content": sys_prompt}, {"role": "user", "content": user}]}
+    t0 = time.perf_counter()
+    try:
+        r = httpx.post(base.rstrip("/") + "/chat/completions", json=body, timeout=config.LLM_TIMEOUT_S,
+                       headers={"Authorization": f"Bearer {key}"})
+    except httpx.HTTPError as exc:
+        raise LLMError(f"network error contacting {provider}") from exc
+    if r.status_code in (401, 403):
+        mark_unavailable(f"{provider} key rejected", provider)
+        raise LLMError(f"{provider}: key rejected ({r.status_code})")
+    if r.status_code == 429:
+        raise LLMError(f"{provider}: rate limited (free-tier quota)")
+    if r.status_code >= 400:
+        raise LLMError(f"{provider}: API error {r.status_code}")
+    try:
+        payload = r.json()
+        choice = payload["choices"][0]
+        text = choice["message"]["content"] or ""
+    except Exception as exc:
+        raise LLMError(f"{provider}: unexpected response") from exc
+    if choice.get("finish_reason") == "length":
+        raise LLMError(f"{provider}: response truncated")
+    text = text.strip()
+    if text.startswith("```"):
+        text = text.strip("`")
+        text = text[text.find("{"):]
+    try:
+        data = json.loads(text[text.find("{"): text.rfind("}") + 1])
+    except (json.JSONDecodeError, ValueError) as exc:
+        raise LLMError(f"{provider}: invalid JSON") from exc
+    problem = _schema_problem(data, schema)
+    if problem:
+        raise LLMError(f"{provider}: answer does not match the schema ({problem})")
+    usage = payload.get("usage") or {}
+    return data, {"model": payload.get("model", model), "request_id": payload.get("id"),
+                  "input_tokens": usage.get("prompt_tokens"), "output_tokens": usage.get("completion_tokens"),
+                  "elapsed_ms": round((time.perf_counter() - t0) * 1000)}
+
+
+def _schema_problem(data, schema: dict, path: str = "$") -> str | None:
+    """Small structural check (types, required keys, enums) — enough to reject malformed answers."""
+    t = schema.get("type")
+    if t == "object":
+        if not isinstance(data, dict):
+            return f"{path} is not an object"
+        for k in schema.get("required", []):
+            if k not in data:
+                return f"{path}.{k} missing"
+        for k, sub in (schema.get("properties") or {}).items():
+            if k in data:
+                p = _schema_problem(data[k], sub, f"{path}.{k}")
+                if p:
+                    return p
+    elif t == "array":
+        if not isinstance(data, list):
+            return f"{path} is not an array"
+        for i, x in enumerate(data):
+            p = _schema_problem(x, schema.get("items") or {}, f"{path}[{i}]")
+            if p:
+                return p
+    elif t == "string":
+        if not isinstance(data, str):
+            return f"{path} is not a string"
+        if "enum" in schema and data not in schema["enum"]:
+            return f"{path} not in enum"
+    elif t in ("number", "integer"):
+        if isinstance(data, bool) or not isinstance(data, (int, float)):
+            return f"{path} is not a number"
+    elif t == "boolean" and not isinstance(data, bool):
+        return f"{path} is not a boolean"
+    return None
+
+
+def json_call(system: str, user: str, schema: dict, max_tokens: int = 8000) -> tuple[dict, dict]:
+    """Ask the AI for a JSON object matching `schema`. Returns (data, meta).
+
+    1. Privacy guard: personal identifiers in `user` are replaced by tokens before sending.
+    2. Providers are tried in order (Gemini -> Groq -> Claude); a failure hands over to the next.
+    3. The tokens are replaced back locally in the answer."""
+    if not status()["available"]:
+        raise LLMError(_status["reason"])
+    from haqak import privacy
+
+    sent_user, mapping = privacy.mask(user) if config.PII_MASKING else (user, {})
+    errors = []
+    for provider in providers():
+        try:
+            if provider == "claude":
+                data, meta = _claude_call(system, sent_user, schema, max_tokens)
+            else:
+                data, meta = _openai_compatible_call(provider, system, sent_user, schema, max_tokens)
+        except LLMError as exc:
+            errors.append(str(exc))
+            log.warning("provider %s failed: %s", provider, exc)
+            continue
+        meta.update(provider=provider, pii_masked=privacy.summary(mapping), failed_providers=errors)
+        _report_privacy(provider, meta["pii_masked"], errors)
+        return privacy.unmask(data, mapping), meta
+    raise LLMError("; ".join(errors) or "no AI provider available")
+
+
+def _report_privacy(provider: str, masked: dict, errors: list[str]) -> None:
+    """Log on the Agents board what the Privacy Guard hid before this AI call (counts only, never values)."""
+    from haqak.agent.agents import current_agent, current_case
+    case = current_case.get()
+    if case is None:
+        return
+    from haqak.agent.events import message
+    kinds = ", ".join(f"{k}×{v}" for k, v in masked.items())
+    if not config.PII_MASKING:
+        en, ar = f"Sent to {provider} (privacy masking is OFF)", f"أُرسل إلى {provider} (إخفاء البيانات معطّل)"
+    elif masked:
+        en = f"Masked {sum(masked.values())} personal identifier(s) ({kinds}) before sending to {provider}"
+        ar = f"أخفيت {sum(masked.values())} معلومة شخصية ({kinds}) قبل الإرسال إلى {provider}"
+    else:
+        en, ar = f"Checked the text before sending to {provider}: no personal identifiers found", \
+            f"فحصت النص قبل الإرسال إلى {provider}: لا توجد بيانات شخصية"
+    if errors:
+        en += f" (fell back after: {'; '.join(errors)[:120]})"
+        ar += " (بعد تعذّر مزوّد آخر)"
+    message(case, "privacy", current_agent.get(), en, ar, {"kind": "privacy", "provider": provider, "masked": masked})

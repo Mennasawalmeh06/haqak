@@ -11,6 +11,7 @@ arabic-reshaper>=3.0
 python-bidi>=0.4.2
 scikit-learn>=1.4
 anthropic>=2.20  # needs output_config + server-side fallbacks support
+mcp>=1.2         # optional: python -m haqak.mcp_server (HAQAK as an MCP server)
 # tests
 pytest>=8
 httpx>=0.27

@@ -209,9 +209,10 @@ async function viewDashboard(tok) {
 
 // ------------------------------------------------------------------ case workspace
 async function viewCase(id, tok) {
+  if (!S.agents) { try { S.agents = await api("/api/agents"); } catch (e) { S.agents = []; } }
   const c = await api(`/api/cases/${id}`);
   if (tok !== S.routeTok) return;
-  if (!S.case || S.case.id !== id) { S.tab = "evidence"; S.factSel = null; S.page = 1; }
+  if (!S.case || S.case.id !== id) { S.tab = "debate"; S.factSel = null; S.page = 1; }
   S.case = c;
   if (!S.docSel || !c.documents.find(d => d.id === S.docSel)) S.docSel = c.documents[0]?.id || null;
   renderCase(true);
@@ -283,27 +284,85 @@ function renderExec(c) {
     <div class="log"><div class="small" style="font-weight:700;color:var(--navy)">${t("log")} · <span class="num">${c.events.length}</span></div>${log}</div></div>`;
 }
 
-// Live view for step 3: the agent graph + the plan as plain-language progress.
+// ------------------------------------------------------------------ agents board (step 3)
+// Drawn only from the real event log: each event carries the agent that wrote it, and
+// agent_message events are the hand-overs / objections / rebuttals / verdicts between agents.
+const AG = (id) => (S.agents || []).find(a => a.id === id) || { id, en: id, ar: id, icon: "•", role_en: "", role_ar: "" };
+const agName = (id) => { const a = AG(id); return lang === "ar" ? a.ar : a.en; };
+function msgBubble(e) {
+  const d = e.detail || {}, a = AG(d.from || e.agent);
+  return `<div class="msg k-${esc(d.kind || "info")} st-${esc(e.status)}"><div class="msg-who"><span class="msg-av">${a.icon}</span>
+    <b>${esc(agName(a.id))}</b>${d.to ? ` <span class="msg-to">→ ${esc(agName(d.to))}</span>` : ""}</div>
+    <div class="msg-t" dir="auto">${esc(lang === "ar" ? e.title_ar : e.title_en)}</div></div>`;
+}
 function renderLive(c) {
   const evs = c.events, last = evs[evs.length - 1];
   const plan = c.plan || [];
-  const toolState = (tool) => { const s = plan.filter(x => x.tool === tool); if (!s.length) return ""; if (s.some(x => x.status === "running")) return "on"; return s.every(x => x.status === "done") ? "done" : ""; };
-  const nodes = [
-    ["understand", 60, 125, c.understanding ? "done" : "on"],
-    ["extract", 190, 55, toolState("extract_document")], ["retrieve", 190, 195, toolState("search_cbj_guidance")],
-    ["evidence", 330, 125, toolState("check_evidence")], ["draft", 460, 125, toolState("draft_complaint")],
-    ["approval", 590, 125, ""], ["report", 720, 125, ""]];
-  const pos = Object.fromEntries(nodes.map(n => [n[0], n]));
-  const edges = [["understand", "extract"], ["understand", "retrieve"], ["extract", "evidence"], ["retrieve", "evidence"], ["evidence", "draft"], ["draft", "approval"], ["approval", "report"]];
+  const recent = new Set(evs.slice(-4).map(e => e.agent));
+  const used = new Set(evs.map(e => e.agent));
+  const lastMsg = [...evs].reverse().find(e => e.type === "agent_message");
+  const talking = lastMsg ? new Set([lastMsg.detail.from, lastMsg.detail.to]) : new Set();
   const done = plan.filter(s => s.status === "done").length;
-  return `<div class="live"><div class="row wrap"><div class="grow"><div class="now">${esc(last ? (lang === "ar" ? last.title_ar : last.title_en) : t("live_wait"))}</div></div>
+  const msgs = evs.filter(e => e.type === "agent_message").slice(-6);
+  return `<div class="live board"><div class="row wrap"><div class="grow"><div class="board-h">${t("team_title")}</div>
+      <div class="now">${esc(last ? (lang === "ar" ? last.title_ar : last.title_en) : t("live_wait"))}</div></div>
       ${plan.length ? `<span class="live-count"><span class="num">${done}/${plan.length}</span> ${t("steps_done")}</span>` : ""}</div>
-    <svg viewBox="0 0 780 250" role="img" aria-label="agent">
-      ${edges.map(([a, b]) => { const A = pos[a], B = pos[b]; const st = B[3] === "on" ? "on" : (A[3] === "done" && B[3] === "done" ? "done" : ""); return `<line class="edge ${st}" x1="${A[1]}" y1="${A[2]}" x2="${B[1]}" y2="${B[2]}"/>`; }).join("")}
-      ${nodes.map(([k, x, y, st]) => `<g class="node ${st}"><circle class="halo" cx="${x}" cy="${y}" r="26"/><circle class="core" cx="${x}" cy="${y}" r="20"/><text x="${x}" y="${y + 40}">${esc(t("n_" + k))}</text></g>`).join("")}
-    </svg></div>
+    <div class="agents">${(S.agents || []).map(a => `<div class="ag ${talking.has(a.id) || (last && last.agent === a.id) ? "on" : recent.has(a.id) ? "warm" : used.has(a.id) ? "used" : ""}"
+        title="${esc(lang === "ar" ? a.role_ar : a.role_en)}"><div class="ag-av">${a.icon}</div><div class="ag-n">${esc(lang === "ar" ? a.ar : a.en)}</div></div>`).join("")}</div>
+    <div class="talk"><div class="talk-h">${t("team_talk")}</div>${msgs.length ? msgs.map(msgBubble).join("") : `<div class="muted small">${t("team_idle")}</div>`}</div></div>
     ${plan.length ? `<ol class="prog">${plan.map(s => `<li class="prog-step ${esc(s.status)}"><span class="pi">${{ done: "✓", running: "…", waiting: "!", failed: "×" }[s.status] || ""}</span>
       <span>${esc(t("tools." + s.tool))}${s.origin === "replan" ? ` <span class="origin">${t("replan")}</span>` : ""}</span></li>`).join("")}</ol>` : ""}`;
+}
+
+// ------------------------------------------------------------------ results: amount owed + strength
+function gauge(score, level) {
+  const r = 52, C = 2 * Math.PI * r, off = C * (1 - score / 100);
+  return `<svg class="gauge lv-${esc(level)}" viewBox="0 0 130 130" role="img" aria-label="${score}%">
+    <circle class="g-bg" cx="65" cy="65" r="${r}"/><circle class="g-fg" cx="65" cy="65" r="${r}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"/>
+    <text x="65" y="74" class="g-txt">${score}%</text></svg>`;
+}
+function resultsHero(c) {
+  const a = c.audit, d = c.debate;
+  if (!a && !d) return "";
+  const L = lang === "ar" ? "ar" : "en";
+  const owed = a ? `<div class="card rcard owed"><div class="rcard-h">💰 ${t("owed_title")}</div>
+      ${a.items.length ? `<div class="big-num num">${esc(a.total_owed)} <span>${esc(a.currency)}</span></div><div class="muted small">${t("owed_sub")}</div>
+      <div class="owed-items">${a.items.map(i => `<div class="owed-it"><div class="row wrap"><b class="grow">${esc(i["title_" + L])}</b><span class="num owed-v">${esc(i.owed)} ${esc(i.currency)}</span></div>
+        <div class="tiny muted num" dir="auto">${esc(i["calculation_" + L])}</div>
+        <div class="row wrap" style="gap:6px;margin-top:4px">${i.proof.filter(p => p.doc_id).map(p => `<button class="btn btn-ghost btn-sm" data-proof="${esc(p.fact_id)}" type="button">${t("proof")} · <span class="ltr">${esc((p.snippet.match(/\d{1,2}\/\d{1,2}\/\d{4}/) || [""])[0] || p.source)}${p.page ? " · p." + p.page : ""}</span></button>`).join("")}</div></div>`).join("")}</div>`
+      : `<div class="muted">${t("owed_none")}</div>`}</div>` : "";
+  const prev = d && d.previous_score != null && d.previous_score !== d.score ? d.previous_score : null;
+  const strength = d ? `<div class="card rcard strength"><div class="rcard-h">🛡️ ${t("strength_title")}</div>
+      <div class="row" style="gap:16px;align-items:center">${gauge(d.score, d.level)}<div><div class="lvl lv-${esc(d.level)}">${esc(d["label_" + L])}</div>
+        ${prev != null ? `<div class="trend num">${t("was")} ${prev}% → ${d.score}%</div>` : ""}<div class="muted small">${t("strength_sub")}</div>
+        <button class="btn btn-ghost btn-sm" data-goto="debate" type="button" style="margin-top:8px">${t("see_debate")}</button></div></div></div>` : "";
+  return `<div class="results">${owed}${strength}</div>`;
+}
+function wireProof(c) {
+  $$("[data-proof]").forEach(b => b.onclick = () => {
+    const f = c.facts.find(x => x.id === b.dataset.proof); if (!f) return;
+    S.tab = "evidence"; S.docSel = f.doc_id || S.docSel; S.page = f.page || 1; S.factSel = f.id;
+    renderMain(); $("#details")?.scrollIntoView({ behavior: "smooth" });
+  });
+}
+
+// ------------------------------------------------------------------ debate tab
+function tabDebate(c) {
+  const d = c.debate, L = lang === "ar" ? "ar" : "en";
+  const icon = { rebutted: "✅", fixed: "✅", partial: "⚠️", conceded: "❌" };
+  $("#tabBody").innerHTML = `<p class="muted small" style="margin-top:0">${t("debate_intro")}</p>
+    <div class="debate">${d.rounds.map(r => `<div class="round">
+      <div class="bubble bank"><div class="msg-who"><span class="msg-av">${AG("bank_advocate").icon}</span><b>${esc(agName("bank_advocate"))}</b>
+        <span class="ltr tiny muted">${esc(r.id)}</span>${r.origin === "ai" ? ` <span class="chip pv-ai_interpretation">${t("ai_origin")}</span>` : ""}</div>
+        <div dir="auto">${esc(r["objection_" + L])}</div></div>
+      ${r["rebuttal_" + L] ? `<div class="bubble def"><div class="msg-who"><span class="msg-av">${AG("defender").icon}</span><b>${esc(agName("defender"))}</b></div>
+        <div dir="auto">${esc(r["rebuttal_" + L])}</div>
+        ${r.cited.length ? `<div class="cites"><span class="tiny muted">${t("cited")}:</span> ${r.cited.map(x => `<button type="button" class="chip pv-${x.provenance === "ai_recalculation" ? "ai_interpretation" : esc(x.provenance)} ${c.facts.find(f => f.id === x.id && f.doc_id) ? "clickable" : ""}" ${c.facts.find(f => f.id === x.id && f.doc_id) ? `data-proof="${esc(x.id)}"` : ""} title="${esc(x.label)}"><span class="ltr">${esc(x.id)}</span></button>`).join(" ")}</div>` : ""}
+        ${r.rejected_citations && r.rejected_citations.length ? `<div class="tiny" style="color:var(--red)">✗ <span class="ltr">${esc(r.rejected_citations.join(", "))}</span></div>` : ""}</div>` : ""}
+      <div class="verdict v-${esc(r.verdict)}"><span class="msg-av">${AG("judge").icon}</span> <b>${esc(agName("judge"))}:</b> ${icon[r.verdict]} ${t("v_" + r.verdict)}
+        ${["partial", "conceded"].includes(r.verdict) && r["fix_" + L] ? `<span class="fix"> — <b>${t("fix")}:</b> ${esc(r["fix_" + L])}</span>` : ""}</div>
+    </div>`).join("")}</div>`;
+  wireProof(c);
 }
 
 // ------------------------------------------------------------------ step cards
@@ -331,16 +390,19 @@ function renderMain() {
     <p dir="auto" style="margin:8px 0 0">${esc(c.narrative)}</p>
     ${c.route ? `<div class="alert alert-info small" style="margin-top:10px"><b>${t("route")}:</b> ${esc(lang === "ar" ? c.route.ar : c.route.en)}
       ${c.route.basis ? ` <span class="chip pv-official_source">${esc(c.route.basis.locator)}</span>` : ""}</div>` : ""}</div>` : "";
-  const tabs = c.evidence ? ["evidence", "checklist", "timeline", "refs"].concat(c.draft ? ["draft"] : []) : [];
+  const tabs = c.evidence ? (c.debate ? ["debate"] : []).concat(["evidence", "checklist", "timeline", "refs"]).concat(c.draft ? ["draft"] : []) : [];
   if (!tabs.includes(S.tab)) S.tab = tabs[0] || "evidence";
   const counts = { checklist: c.evidence ? c.evidence.counts.missing + c.evidence.counts.uncertain : 0, refs: c.references.length, timeline: c.timeline.length,
-                   evidence: c.facts.length };
+                   evidence: c.facts.length, debate: c.debate ? c.debate.rounds.length : 0 };
   const details = (summary || tabs.length) ? `<section class="details" id="details">
     <h3 class="details-h">${t("details_title")} <span class="muted small">· ${t("details_sub")}</span></h3>
     ${summary}
     ${tabs.length ? `<div class="tabs" role="tablist">${tabs.map(k => `<button class="tab ${S.tab === k ? "on" : ""}" data-tab="${k}" role="tab" type="button">${t("tabs." + k)}${counts[k] ? `<span class="cnt num">${counts[k]}</span>` : ""}</button>`).join("")}</div><div id="tabBody"></div>` : ""}
   </section>` : "";
-  el.innerHTML = stepCard(c) + details;
+  const showHero = !c.running && ["needs_input", "awaiting_approval", "returned_for_edit", "approved", "report_ready"].includes(c.status);
+  const hero = showHero ? resultsHero(c) : "";
+  el.innerHTML = (c.status === "needs_input" ? stepCard(c) + hero : hero + stepCard(c)) + details;
+  wireProof(c);
   $$("[data-tab]").forEach(b => b.onclick = () => { S.tab = b.dataset.tab; renderMain(); });
   $$("#stepCard #rerun").forEach(b => b.onclick = async () => { try { b.disabled = true; await post(`/api/cases/${c.id}/run`); S.lastSig = ""; } catch (e) { b.disabled = false; toast(e.message, "error"); } });
   if (c.status === "needs_input") wireQuestions(c);
@@ -348,12 +410,15 @@ function renderMain() {
   if (["approved", "report_ready"].includes(c.status)) wireReport(c);
   $$("[data-goto]").forEach(a => a.onclick = (e) => { e.preventDefault(); S.tab = a.dataset.goto; renderMain(); $("#details")?.scrollIntoView({ behavior: "smooth" }); });
   if (!tabs.length) return;
-  ({ evidence: tabEvidence, checklist: tabChecklist, timeline: tabTimeline, refs: tabRefs, draft: tabDraft })[S.tab](c);
+  ({ debate: tabDebate, evidence: tabEvidence, checklist: tabChecklist, timeline: tabTimeline, refs: tabRefs, draft: tabDraft })[S.tab](c);
 }
 
 // ------------------------------------------------------------------ clarification (step 4)
 function renderQuestions(c) {
-  return `${c.questions.map(q => `<div class="q" data-q="${esc(q.id)}"><div class="lbl">${esc(q.id === "scope" ? t("scope_label") : q.label)}
+  const d = c.debate, L = lang === "ar" ? "ar" : "en";
+  const boost = d && d.weak_points.length ? `<div class="boost"><div class="row" style="gap:12px;align-items:center">${gauge(d.score, d.level)}
+    <div class="grow"><b>${t("boost_note")}</b><ul>${d.weak_points.map(w => `<li dir="auto">${esc(w["fix_" + L])}</li>`).join("")}</ul></div></div></div>` : "";
+  return boost + `${c.questions.map(q => `<div class="q" data-q="${esc(q.id)}"><div class="lbl">${esc(q.id === "scope" ? t("scope_label") : q.label)}
       <span class="chip ev-${esc(q.status)}">${esc(t("ev." + q.status))}</span></div>
       <div class="small" style="margin:4px 0 8px">${esc(lang === "ar" ? q.question_ar : q.question_en)}</div>
       <textarea class="field" rows="2" dir="auto" placeholder="${esc(t("answer_ph"))}"></textarea>

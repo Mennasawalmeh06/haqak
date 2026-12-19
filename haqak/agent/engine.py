@@ -26,6 +26,7 @@ import threading
 
 from haqak import store
 from haqak.agent import llm
+from haqak.agent.agents import current_case
 # Re-exported so existing imports (``engine.emit``, ``engine.content_hash``, ``engine.TOOLS`` …) keep working.
 from haqak.agent.events import emit  # noqa: F401
 from haqak.agent.executor import PAUSE, run_step  # noqa: F401
@@ -67,9 +68,11 @@ def run_agent(case_id: str) -> None:
         _running.add(case_id)
     try:
         case = store.get(case_id)
+        current_case.set(case)
         case["status"] = "running"
         case.update(plan=[], facts=[], evidence=None, observations=[], timeline=[], retrievals=[], references=[],
-                    questions=[], draft=None, approval=None, report=None, clarification_done=False)
+                    questions=[], draft=None, approval=None, report=None, clarification_done=False,
+                    audit=None, debate=None)
         for d in case["documents"]:
             d["extraction"] = None
         emit(case, "phase", "Agent started", "بدأ الوكيل", {"llm": llm.status()})
@@ -116,13 +119,15 @@ def resume_agent(case_id: str) -> None:
         _running.add(case_id)
     try:
         case = store.get(case_id)
+        current_case.set(case)
         case["status"] = "running"
         case["clarification_done"] = True
         emit(case, "phase", "Resuming with the user's answers", "استئناف العمل بإجابات المستخدم",
              {"answers": {k: v.get("status") for k, v in case["answers"].items()}})
         # re-validate evidence with the new information before drafting
         for s in case["plan"]:
-            if s["tool"] in ("check_evidence", "build_timeline", "request_clarification", "draft_complaint"):
+            if s["tool"] in ("check_evidence", "build_timeline", "audit_amounts", "bank_debate", "request_clarification",
+                             "draft_complaint"):
                 s["status"] = "pending"
         _execute_pending(case)
     except Exception as exc:

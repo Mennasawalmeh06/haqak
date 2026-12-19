@@ -221,12 +221,12 @@ def understand(case: dict) -> None:
             data["engine"] = "claude"
             data["issue_scores"] = offline["issue_scores"]
             case["understanding"] = data
-            emit(case, "llm_call", "Goal understood (Claude)", "تم فهم الهدف (Claude)",
+            emit(case, "llm_call", f"Goal understood ({meta.get('provider', 'AI')})", f"تم فهم الهدف ({meta.get('provider', 'AI')})",
                  {"engine": "claude", **meta, "result": brief_understanding(data)},
                  duration_ms=(time.perf_counter() - t0) * 1000)
             return
         except llm.LLMError as exc:
-            emit(case, "fallback", "Claude unavailable — using offline engine", "Claude غير متاح — استخدام المحرك المحلي",
+            emit(case, "fallback", "AI unavailable — using offline engine", "الذكاء الاصطناعي غير متاح — استخدام المحرك المحلي",
                  {"reason": str(exc)}, status="warning")
     case["understanding"] = offline
     emit(case, "phase", "Goal understood (offline rules)", "تم فهم الهدف (قواعد محلية)",
