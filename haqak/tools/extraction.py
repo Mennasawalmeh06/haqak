@@ -36,7 +36,9 @@ def _get_ocr():
     if _ocr_engine is None:
         from rapidocr import RapidOCR  # imported lazily: heavy
         logging.getLogger("RapidOCR").setLevel(logging.WARNING)
-        _ocr_engine = RapidOCR(params={"Global.log_level": "warning"})
+        _ocr_engine = RapidOCR(params={"Global.log_level": "warning",
+                                       # cap the detector's input size: same text, much less memory
+                                       "Det.limit_type": "max", "Det.limit_side_len": 1280})
     return _ocr_engine
 
 
@@ -271,9 +273,29 @@ def classify_document(text: str) -> str:
 
 
 def _ocr_image(img_bytes_or_path) -> tuple[str, list[dict]]:
+    """OCR one image. On Linux servers it runs in a short-lived child process: the OCR models take
+    ~200 MB that the ONNX runtime never gives back, so the server's memory returns to its baseline as
+    soon as the page is read (needed on a 512 MB host). Elsewhere (Windows/macOS) it runs in-process."""
     with _ocr_lock:
-        engine = _get_ocr()
-        res = engine(img_bytes_or_path)
+        if _use_subprocess():
+            import multiprocessing as mp
+            with mp.get_context("fork").Pool(1) as pool:
+                return pool.apply(_ocr_direct, (img_bytes_or_path,))
+        return _ocr_direct(img_bytes_or_path)
+
+
+def _use_subprocess() -> bool:
+    import os
+    import sys
+    flag = os.environ.get("HAQAK_OCR_SUBPROCESS", "auto").lower()
+    if flag in ("0", "off", "false"):
+        return False
+    return sys.platform.startswith("linux") or flag in ("1", "on", "true")
+
+
+def _ocr_direct(img_bytes_or_path) -> tuple[str, list[dict]]:
+    engine = _get_ocr()
+    res = engine(img_bytes_or_path)
     lines = []
     txts = list(res.txts or []) if res is not None else []
     scores = list(res.scores or []) if res is not None else []
