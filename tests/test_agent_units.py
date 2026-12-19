@@ -101,7 +101,7 @@ def test_make_plan_validates_a_mocked_claude_plan(monkeypatch):
     monkeypatch.setitem(llm._status, "available", True)
     raw = {"rationale": "mock", "steps": [{"tool": s["tool"], "doc_id": s["doc_id"], "query": s["query"],
                                            "reason": s["reason"]} for s in HOSTILE_PLAN]}
-    monkeypatch.setattr(llm, "json_call", lambda *a, **k: (raw, {"model": "mock"}))
+    monkeypatch.setattr(llm, "json_call", lambda *a, **k: (raw, {"model": "mock", "provider": "claude"}))
     planning.make_plan(case)
     ev = [e for e in case["events"] if e["type"] == "plan"][-1]
     assert ev["detail"]["engine"] == "claude" and ev["detail"]["validator_changes"]

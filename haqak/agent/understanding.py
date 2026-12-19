@@ -218,11 +218,11 @@ def understand(case: dict) -> None:
             data, meta = llm.json_call(UNDERSTAND_SYSTEM, case["narrative"], UNDERSTAND_SCHEMA, max_tokens=3000)
             data["institution_name"] = data.get("institution_name") or None
             data["language"] = offline["language"]
-            data["engine"] = "claude"
+            data["engine"] = meta.get("provider") or "ai"
             data["issue_scores"] = offline["issue_scores"]
             case["understanding"] = data
             emit(case, "llm_call", f"Goal understood ({meta.get('provider', 'AI')})", f"تم فهم الهدف ({meta.get('provider', 'AI')})",
-                 {"engine": "claude", **meta, "result": brief_understanding(data)},
+                 {"engine": data["engine"], **meta, "result": brief_understanding(data)},
                  duration_ms=(time.perf_counter() - t0) * 1000)
             return
         except llm.LLMError as exc:

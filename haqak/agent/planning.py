@@ -8,7 +8,7 @@
 
 A plan step is a dict: {id, tool, doc_id, query, reason, reason_ar, status, origin, result}
   status: pending | running | done | waiting | failed | skipped
-  origin: claude | planner | validator | replan
+  origin: ai | planner | validator | replan
 """
 from __future__ import annotations
 
@@ -119,7 +119,7 @@ def plan_with_claude(case: dict) -> tuple[list[dict], dict, str]:
                        "documents": [{"doc_id": d["id"], "filename": d["filename"], "size_kb": d["size"] // 1024}
                                      for d in case["documents"]]}, ensure_ascii=False, indent=1)
     data, meta = llm.json_call(PLAN_SYSTEM.format(tools=tools), user, PLAN_SCHEMA, max_tokens=4000)
-    steps = [new_step(s["tool"], s["reason"], doc_id=s.get("doc_id", ""), query=s.get("query", ""), origin="claude")
+    steps = [new_step(s["tool"], s["reason"], doc_id=s.get("doc_id", ""), query=s.get("query", ""), origin="ai")
              for s in data["steps"]]
     return steps, meta, data.get("rationale", "")
 
@@ -179,7 +179,7 @@ def make_plan(case: dict) -> None:
     if llm.status()["available"]:
         try:
             steps, meta, rationale = plan_with_claude(case)
-            engine = "claude"
+            engine = meta.get("provider") or "ai"
         except llm.LLMError as exc:
             emit(case, "fallback", "AI planning failed — offline planner used", "تعذّر التخطيط بالذكاء الاصطناعي — استخدام المخطط المحلي",
                  {"reason": str(exc)}, status="warning")

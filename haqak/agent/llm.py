@@ -181,7 +181,7 @@ def _openai_compatible_call(provider: str, system: str, user: str, schema: dict,
     import httpx
 
     if provider == "gemini":
-        base, model = config.GEMINI_BASE_URL, config.GEMINI_MODEL
+        base, model = config.GEMINI_BASE_URL, _discovered.get("gemini") or config.GEMINI_MODEL
         key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
     elif provider == "deepseek":
         base, model, key = config.DEEPSEEK_BASE_URL, config.DEEPSEEK_MODEL, os.environ.get("DEEPSEEK_API_KEY")
@@ -189,7 +189,7 @@ def _openai_compatible_call(provider: str, system: str, user: str, schema: dict,
         base, model, key = config.GROQ_BASE_URL, config.GROQ_MODEL, os.environ.get("GROQ_API_KEY")
     sys_prompt = (system + "\n\nReturn ONLY one JSON object (no markdown) that matches this JSON schema:\n"
                   + json.dumps(schema, ensure_ascii=False))
-    body = {"model": model, "max_tokens": max_tokens, "temperature": 0.2,
+    body = {"model": model, "max_tokens": max(max_tokens, 8000), "temperature": 0.2,
             "response_format": {"type": "json_object"},
             "messages": [{"role": "system", "content": sys_prompt}, {"role": "user", "content": user}]}
     t0 = time.perf_counter()
@@ -201,6 +201,11 @@ def _openai_compatible_call(provider: str, system: str, user: str, schema: dict,
     if r.status_code in (401, 403):
         mark_unavailable(f"{provider} key rejected", provider)
         raise LLMError(f"{provider}: key rejected ({r.status_code})")
+    if r.status_code == 404 and provider == "gemini" and "gemini" not in _discovered:
+        found = _discover_gemini_model(base, key)
+        if found and found != model:
+            log.warning("Gemini model %s not available; using %s", model, found)
+            return _openai_compatible_call(provider, system, user, schema, max_tokens)
     if r.status_code == 402:
         raise LLMError(f"{provider}: no balance left on the account")
     if r.status_code == 429:
@@ -223,6 +228,7 @@ def _openai_compatible_call(provider: str, system: str, user: str, schema: dict,
         data = json.loads(text[text.find("{"): text.rfind("}") + 1])
     except (json.JSONDecodeError, ValueError) as exc:
         raise LLMError(f"{provider}: invalid JSON") from exc
+    data = _fill_defaults(data, schema)
     problem = _schema_problem(data, schema)
     if problem:
         raise LLMError(f"{provider}: answer does not match the schema ({problem})")
@@ -230,6 +236,53 @@ def _openai_compatible_call(provider: str, system: str, user: str, schema: dict,
     return data, {"model": payload.get("model", model), "request_id": payload.get("id"),
                   "input_tokens": usage.get("prompt_tokens"), "output_tokens": usage.get("completion_tokens"),
                   "elapsed_ms": round((time.perf_counter() - t0) * 1000)}
+
+
+_discovered: dict[str, str] = {}
+
+
+def _discover_gemini_model(base: str, key: str) -> str | None:
+    """Model names change over time: pick the newest stable 'flash' text model the key can use."""
+    import re
+
+    import httpx
+    _discovered["gemini"] = ""
+    try:
+        r = httpx.get(base.rstrip("/") + "/models", headers={"Authorization": f"Bearer {key}"}, timeout=20)
+        ids = [m["id"].split("/")[-1] for m in r.json().get("data", [])]
+    except Exception:
+        return None
+    bad = re.compile(r"lite|image|tts|audio|live|embed|vision|robotics|computer|exp", re.I)
+    cands = [i for i in ids if "gemini" in i and "flash" in i and not bad.search(i)]
+
+    def rank(i):
+        v = re.search(r"gemini-(\d+(?:\.\d+)?)", i)
+        return (float(v.group(1)) if v else 0, "preview" not in i, -len(i))
+    if not cands:
+        return None
+    _discovered["gemini"] = max(cands, key=rank)
+    return _discovered["gemini"]
+
+
+def _fill_defaults(data, schema: dict):
+    """Fill required string/array/boolean fields an answer left out with empty values (models often omit
+    fields that do not apply, e.g. doc_id on a search step). Types are still checked afterwards."""
+    t = schema.get("type")
+    if t == "object" and isinstance(data, dict):
+        props = schema.get("properties") or {}
+        for k in schema.get("required", []):
+            if k not in data and k in props:
+                pt = props[k].get("type")
+                if pt == "string" and "enum" not in props[k]:
+                    data[k] = ""
+                elif pt == "array":
+                    data[k] = []
+        for k, sub in props.items():
+            if k in data:
+                data[k] = _fill_defaults(data[k], sub)
+    elif t == "array" and isinstance(data, list):
+        data = [_fill_defaults(x, schema.get("items") or {}) for x in data]
+    return data
 
 
 def _schema_problem(data, schema: dict, path: str = "$") -> str | None:
