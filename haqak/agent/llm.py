@@ -38,7 +38,8 @@ def _credentials_present() -> bool:
 
 def _provider_keys() -> dict[str, bool]:
     return {"gemini": bool(os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")),
-            "groq": bool(os.environ.get("GROQ_API_KEY"))}
+            "groq": bool(os.environ.get("GROQ_API_KEY")),
+            "deepseek": bool(os.environ.get("DEEPSEEK_API_KEY"))}
 
 
 def providers() -> list[str]:
@@ -46,7 +47,7 @@ def providers() -> list[str]:
     if config.LLM_MODE == "offline":
         return []
     wanted = config.LLM_PROVIDER
-    order = ["gemini", "groq", "claude"] if wanted == "auto" else [wanted]
+    order = ["gemini", "groq", "deepseek", "claude"] if wanted == "auto" else [wanted]
     keys = _provider_keys()
     out = []
     for p in order:
@@ -98,7 +99,8 @@ def status() -> dict:
     found = providers() if _status["available"] else []
     model = None
     if found:
-        model = {"gemini": config.GEMINI_MODEL, "groq": config.GROQ_MODEL, "claude": config.LLM_MODEL}[found[0]]
+        model = {"gemini": config.GEMINI_MODEL, "groq": config.GROQ_MODEL, "deepseek": config.DEEPSEEK_MODEL,
+                 "claude": config.LLM_MODEL}[found[0]]
     return {**_status, "model": model, "providers": found,
             "mode": found[0] if found else "offline", "pii_masking": config.PII_MASKING}
 
@@ -181,6 +183,8 @@ def _openai_compatible_call(provider: str, system: str, user: str, schema: dict,
     if provider == "gemini":
         base, model = config.GEMINI_BASE_URL, config.GEMINI_MODEL
         key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
+    elif provider == "deepseek":
+        base, model, key = config.DEEPSEEK_BASE_URL, config.DEEPSEEK_MODEL, os.environ.get("DEEPSEEK_API_KEY")
     else:
         base, model, key = config.GROQ_BASE_URL, config.GROQ_MODEL, os.environ.get("GROQ_API_KEY")
     sys_prompt = (system + "\n\nReturn ONLY one JSON object (no markdown) that matches this JSON schema:\n"
@@ -197,6 +201,8 @@ def _openai_compatible_call(provider: str, system: str, user: str, schema: dict,
     if r.status_code in (401, 403):
         mark_unavailable(f"{provider} key rejected", provider)
         raise LLMError(f"{provider}: key rejected ({r.status_code})")
+    if r.status_code == 402:
+        raise LLMError(f"{provider}: no balance left on the account")
     if r.status_code == 429:
         raise LLMError(f"{provider}: rate limited (free-tier quota)")
     if r.status_code >= 400:
