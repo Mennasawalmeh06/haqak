@@ -44,14 +44,16 @@ LLM_EFFORT = os.environ.get("HAQAK_EFFORT", "medium")
 LLM_TIMEOUT_S = float(os.environ.get("HAQAK_LLM_TIMEOUT", "90"))
 
 # Which AI provider(s) to use. "auto" tries every provider that has a key, in this order:
-# Gemini (free tier, Google AI Studio) -> Groq (free tier) -> Claude. One failing provider hands
+# Gemini (free tier, Google AI Studio) -> Groq (free tier) -> DeepSeek (paid, low cost) -> Claude. One failing provider hands
 # over to the next one automatically; with no key at all HAQAK runs its offline engine.
-LLM_PROVIDER = os.environ.get("HAQAK_LLM_PROVIDER", "auto").lower()  # auto | gemini | groq | claude
+LLM_PROVIDER = os.environ.get("HAQAK_LLM_PROVIDER", "auto").lower()  # auto | gemini | groq | deepseek | claude
 GEMINI_MODEL = os.environ.get("HAQAK_GEMINI_MODEL", "gemini-2.5-flash")
 GROQ_MODEL = os.environ.get("HAQAK_GROQ_MODEL", "llama-3.3-70b-versatile")
 GEMINI_BASE_URL = os.environ.get("HAQAK_GEMINI_BASE_URL",
                                  "https://generativelanguage.googleapis.com/v1beta/openai")
 GROQ_BASE_URL = os.environ.get("HAQAK_GROQ_BASE_URL", "https://api.groq.com/openai/v1")
+DEEPSEEK_MODEL = os.environ.get("HAQAK_DEEPSEEK_MODEL", "deepseek-flash")
+DEEPSEEK_BASE_URL = os.environ.get("HAQAK_DEEPSEEK_BASE_URL", "https://api.deepseek.com")
 # Privacy guard: mask personal identifiers before any text is sent to an AI provider.
 # Optional pause (ms) after each agent-to-agent message, so a live demo / screen recording can follow
 # the conversation. 0 = no pause (default). Nothing else changes: the results are identical.

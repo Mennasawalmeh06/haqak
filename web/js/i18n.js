@@ -12,7 +12,7 @@ window.I18N = {
     ask_q: ["كم مدة رد البنك على شكواي؟", "هل يحق للبنك رفع الفائدة على قرضي؟", "شو بعمل إذا البنك ما ردّ على شكواي؟", "هل تأجيل القسط إله تكلفة؟"],
     ask_open: "افتح المصدر", ask_engine: "المحرك",
     tr_title: "متابعاتي", tr_sub: "الشكاوى اللي قدّمتها ومهلها", tr_days: "يوم باقي", tr_over: "انتهت المهلة — جهّز التصعيد", tr_cbj: "عند البنك المركزي", tr_esc: "رسالة التصعيد جاهزة",
-    sys_claude: "Claude", sys_offline: "محرك محلي (بدون إنترنت)", sys_ocr: "OCR", sys_kb: "مقطعاً رسمياً",
+    sys_ai: "ذكاء اصطناعي", sys_claude: "Claude", sys_offline: "محرك محلي (بدون إنترنت)", sys_ocr: "OCR", sys_kb: "مقطعاً رسمياً",
     journey_aria: "خطوات إعداد ملف الشكوى", you_are_here: "أنت هنا", step_word: "الخطوة", of6: "من 6", optional: "اختياري",
     journey: [
       { t: "صف مشكلتك", h: "أو جرّب حالة تجريبية" },
@@ -122,7 +122,7 @@ window.I18N = {
     ask_q: ["How long does the bank have to answer my complaint?", "Can the bank raise the interest on my loan?", "What can I do if the bank doesn't reply?", "Does deferring an installment cost extra?"],
     ask_open: "Open source", ask_engine: "Engine",
     tr_title: "My follow-ups", tr_sub: "Complaints you submitted and their deadlines", tr_days: "days left", tr_over: "Deadline passed — prepare the escalation", tr_cbj: "With the CBJ", tr_esc: "Escalation letter ready",
-    sys_claude: "Claude", sys_offline: "Offline engine", sys_ocr: "OCR", sys_kb: "official passages",
+    sys_ai: "AI", sys_claude: "Claude", sys_offline: "Offline engine", sys_ocr: "OCR", sys_kb: "official passages",
     journey_aria: "Steps to prepare your complaint file", you_are_here: "You are here", step_word: "Step", of6: "of 6", optional: "optional",
     journey: [
       { t: "Describe your problem", h: "or try a sample case" },

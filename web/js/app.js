@@ -66,8 +66,8 @@ function applyLang() {
 }
 function renderSys() {
   const h = S.health; if (!h) return;
-  const claude = h.llm.mode === "claude";
-  $("#sys").innerHTML = `<span class="dot ${claude ? "ok" : ""}"></span>${claude ? esc(t("sys_claude") + " · " + h.llm.model) : t("sys_offline")}`;
+  const ai = h.llm.mode && h.llm.mode !== "offline";
+  $("#sys").innerHTML = `<span class="dot ${ai ? "ok" : ""}"></span>${ai ? esc(t("sys_ai") + " · " + h.llm.mode + " · " + h.llm.model) : t("sys_offline")}`;
   $("#sys").title = `${h.llm.reason || ""} · OCR ${h.ocr ? "✓" : "×"} · ${h.kb_chunks} ${t("sys_kb")}`;
 }
 $("#langBtn").onclick = () => { lang = lang === "ar" ? "en" : "ar"; localStorage.setItem("haqak_lang", lang); applyLang(); S.lastSig = ""; route(); };

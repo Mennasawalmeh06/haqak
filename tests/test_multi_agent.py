@@ -30,7 +30,7 @@ class _Resp:
 def test_free_provider_fallback_and_masking(monkeypatch):
     monkeypatch.setattr(config, "LLM_MODE", "auto")
     monkeypatch.setattr(config, "LLM_PROVIDER", "auto")
-    monkeypatch.setattr(llm, "_provider_keys", lambda: {"gemini": True, "groq": True})
+    monkeypatch.setattr(llm, "_provider_keys", lambda: {"gemini": True, "groq": True, "deepseek": False})
     monkeypatch.setattr(llm, "_claude_ok", lambda: False)
     monkeypatch.setitem(llm._status, "checked", True)
     monkeypatch.setitem(llm._status, "available", True)
