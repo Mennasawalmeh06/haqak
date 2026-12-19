@@ -46,6 +46,8 @@ log = logging.getLogger("haqak.agent")
 # case ids with an agent thread in progress (one run per case at a time)
 _running: set[str] = set()
 _running_lock = threading.Lock()
+# Agent runs share one small server (512 MB on a free tier): run them one after another.
+_slots = threading.BoundedSemaphore(int(__import__("os").environ.get("HAQAK_MAX_CONCURRENT_RUNS", "1")))
 
 
 def _execute_pending(case: dict) -> None:
@@ -146,5 +148,10 @@ def is_running(case_id: str) -> bool:
         return case_id in _running
 
 
+def _queued(fn, case_id: str) -> None:
+    with _slots:
+        fn(case_id)
+
+
 def start_background(fn, case_id: str) -> None:
-    threading.Thread(target=fn, args=(case_id,), daemon=True, name=f"agent-{case_id}").start()
+    threading.Thread(target=_queued, args=(fn, case_id), daemon=True, name=f"agent-{case_id}").start()

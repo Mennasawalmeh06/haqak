@@ -26,6 +26,9 @@ MIN_TEXT_CHARS = 25          # below this a PDF page is treated as scanned
 OCR_LOW_CONF = 0.80          # OCR lines below this score are flagged as uncertain
 
 _ocr_engine = None
+# One OCR job at a time: the ONNX models are the biggest memory spike, and two cases (or a case and a
+# statement scan) running OCR together can exceed a small host's memory (e.g. 512 MB on a free tier).
+_ocr_lock = __import__("threading").Lock()
 
 
 def _get_ocr():
@@ -268,8 +271,9 @@ def classify_document(text: str) -> str:
 
 
 def _ocr_image(img_bytes_or_path) -> tuple[str, list[dict]]:
-    engine = _get_ocr()
-    res = engine(img_bytes_or_path)
+    with _ocr_lock:
+        engine = _get_ocr()
+        res = engine(img_bytes_or_path)
     lines = []
     txts = list(res.txts or []) if res is not None else []
     scores = list(res.scores or []) if res is not None else []
