@@ -118,3 +118,15 @@ def test_report_annex_and_followup(client):
     assert ics.status_code == 200 and "DTSTART;VALUE=DATE:20261231" in ics.text
     r = client.post(f"/api/cases/{c['id']}/followup", json={"submitted_on": "2099-01-01"})
     assert r.status_code == 400
+
+
+def test_scan_and_ask(client):
+    r = client.post("/api/scan/sample").json()
+    assert r["audit"]["total_owed"] == "60.000" and r["stored"] is False
+    with open("data/sample_docs/01_card_statement_fictional.pdf", "rb") as f:
+        r = client.post("/api/scan", files=[("files", ("s.pdf", f, "application/pdf"))])
+    assert r.status_code == 200 and r.json()["fees_found"]
+    a = client.post("/api/ask", json={"question": "كم مدة رد البنك على الشكوى"}).json()
+    assert a["answered"] and "cbj_faq#68" in a["citations"]
+    a = client.post("/api/ask", json={"question": "what is the weather tomorrow"}).json()
+    assert a["answered"] is False and a["sources"] == []

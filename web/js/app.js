@@ -61,7 +61,7 @@ function applyLang() {
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
   $("#langBtn").textContent = t("lang");
-  $("#nav").innerHTML = `<a href="#/new" data-r="new">${t("nav_new")}</a><a href="#/dashboard" data-r="dashboard">${t("nav_dash")}</a>`;
+  $("#nav").innerHTML = `<a href="#/new" data-r="new">${t("nav_new")}</a><a href="#/scan" data-r="scan">${t("nav_scan")}</a><a href="#/ask" data-r="ask">${t("nav_ask")}</a><a href="#/dashboard" data-r="dashboard">${t("nav_dash")}</a>`;
   renderSys();
 }
 function renderSys() {
@@ -84,6 +84,8 @@ async function route() {
     if (tr) return await trySample(tr[1]);
     if (m) return await viewCase(m[1], tok);
     if (h.startsWith("#/dashboard")) return await viewDashboard(tok);
+    if (h.startsWith("#/scan")) return viewScan();
+    if (h.startsWith("#/ask")) return viewAsk();
     return viewNew();
   } catch (e) { $("#view").innerHTML = `<div class="alert alert-error">${esc(e.message)}</div>`; }
 }
@@ -184,10 +186,11 @@ async function viewDashboard(tok) {
   <div class="page-head"><div class="grow"><h1>${t("dash_title")}</h1><div class="muted small">${t("dash_sub")}</div></div>
     <button class="btn btn-gold" id="tryS01" type="button">▶ ${t("try_s01")}</button>
     <a class="btn btn-primary" href="#/new">＋ ${t("new_case")}</a></div>
+  ${trackerBlock(cases)}
   <div class="card">
     ${cases.length ? cases.map(c => `<a class="case-row" href="#/case/${esc(c.id)}">
         <span class="id ltr">${esc(c.id)}${c.demo_data ? ` <span class="chip pv-user_provided">${t("sample")}</span>` : ""}</span>
-        <span class="nar" dir="auto">${esc(c.title || c.narrative)}</span>
+        <span class="nar" dir="auto">${esc(c.title || c.narrative)}${c.owed && +c.owed > 0 ? `<span class="mini owed num">${esc(c.owed)} JOD</span>` : ""}${c.strength != null ? `<span class="mini num">${c.strength}%</span>` : ""}</span>
         <span>${pill(c.status)}<div class="tiny muted">${next(c)}</div></span><span class="muted tiny">${esc(fmt(c.updated_at))}</span></a>`).join("")
       : `<div class="empty">${t("no_cases")}</div>`}
   </div>
@@ -205,6 +208,92 @@ async function viewDashboard(tok) {
   </div>`;
   $("#tryS01").onclick = (e) => startSample("S01", e.currentTarget);
   $$("[data-scen]").forEach(b => b.onclick = () => startSample(b.dataset.scen, b));
+}
+
+function trackerBlock(cases) {
+  const fu = cases.filter(c => c.followup);
+  if (!fu.length) return "";
+  const fmt = (d) => d ? d.split("-").reverse().join("/") : "";
+  return `<section class="tracker"><div class="rcard-h">${icon("followup")} ${t("tr_title")} <span class="muted small" style="font-weight:400">· ${t("tr_sub")}</span></div>
+    <div class="tr-list">${fu.map(c => { const f = c.followup;
+      const st = f.escalation ? ["esc", t("tr_esc")] : f.submitted_to === "cbj" ? ["cbj", t("tr_cbj")] : f.deadline_passed ? ["over", t("tr_over")] : ["wait", `<b class="num">${f.days_left}</b> ${t("tr_days")}`];
+      const pct = f.deadline ? Math.max(0, Math.min(100, Math.round(100 * f.days_since / 30))) : 0;
+      return `<a class="tr-item s-${st[0]}" href="#/case/${esc(c.id)}"><div class="row"><span class="ltr small">${esc(f.reference || c.id)}</span><span class="grow"></span><span class="tr-st">${st[1]}</span></div>
+        <div class="nar small" dir="auto">${esc(c.title || c.narrative)}</div>${f.deadline ? `<div class="fu-bar"><i style="width:${pct}%"></i></div><div class="tiny muted num">${fmt(f.submitted_on)} → ${fmt(f.deadline)}</div>` : ""}</a>`; }).join("")}</div></section>`;
+}
+
+// ------------------------------------------------------------------ scan a statement (no case)
+function viewScan() {
+  S.scanFiles = [];
+  $("#view").innerHTML = `<div class="tool-hero"><span class="mi">${icon("auditor")}</span><div><h1>${t("sc_title")}</h1><p class="muted">${t("sc_sub")}</p></div></div>
+    <div class="card card-pad"><div id="sdrop" class="drop" tabindex="0" role="button"><div style="font-weight:600">${t("drop")}</div><div class="muted small">${t("drop_hint")}</div>
+      <input id="sfile" type="file" accept=".pdf,.png,.jpg,.jpeg" multiple hidden></div><div id="schips" style="margin-top:8px"></div>
+      <div class="main-action"><button class="btn btn-primary btn-lg" id="sgo" type="button">${t("sc_go")}</button><button class="btn btn-ghost" id="ssample" type="button">${t("sc_sample")}</button></div></div>
+    <div id="sres"></div>`;
+  const drop = $("#sdrop"), fin = $("#sfile");
+  const chips = () => $("#schips").innerHTML = S.scanFiles.map((f, i) => `<span class="file-chip"><span class="ltr">${esc(f.name)}</span><button data-rm="${i}" aria-label="remove">×</button></span>`).join("");
+  const add = (l) => { for (const f of l) if (S.scanFiles.length < 4) S.scanFiles.push(f); chips(); };
+  drop.onclick = () => fin.click(); fin.onchange = () => add(fin.files);
+  drop.ondragover = (e) => { e.preventDefault(); drop.classList.add("over"); }; drop.ondragleave = () => drop.classList.remove("over");
+  drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove("over"); add(e.dataTransfer.files); };
+  $("#schips").onclick = (e) => { if (e.target.dataset.rm) { S.scanFiles.splice(+e.target.dataset.rm, 1); chips(); } };
+  const run = async (sample) => {
+    $("#sres").innerHTML = `<div class="card card-pad muted" style="margin-top:16px">${t("sc_running")}</div>`;
+    try {
+      let r;
+      if (sample) { r = await post("/api/scan/sample"); }
+      else { const fd = new FormData(); S.scanFiles.forEach(f => fd.append("files", f)); r = await api("/api/scan", { method: "POST", body: fd }); }
+      S.scanSample = !!sample; S.scan = r; renderScan(r);
+    } catch (e) { $("#sres").innerHTML = `<div class="alert alert-error" style="margin-top:16px">${esc(e.message)}</div>`; }
+  };
+  $("#sgo").onclick = () => run(false); $("#ssample").onclick = () => run(true);
+}
+function renderScan(r) {
+  const L = lang === "ar" ? "ar" : "en", a = r.audit;
+  $("#sres").innerHTML = `<div class="scan-res">
+    <div class="card rcard owed">${a.items.length ? `<div class="rcard-h">${icon("coins")} ${t("sc_found")}</div><div class="big-num num">${esc(a.total_owed)} <span>${esc(a.currency)}</span></div>
+      <div class="owed-items">${a.items.map(i => `<div class="owed-it"><div class="row"><b class="grow">${esc(i["title_" + L])}</b><span class="owed-v num">${esc(i.owed)} ${esc(i.currency)}</span></div>
+        <div class="tiny muted num" dir="auto">${esc(i["calculation_" + L])}</div>${i.proof.map(p => `<div class="tiny ltr row-proof">${esc(p.snippet)}</div>`).join("")}</div>`).join("")}</div>
+      <div class="main-action"><button class="btn btn-primary btn-lg" id="sstart" type="button">${t("sc_start")}</button></div>`
+      : `<div class="rcard-h">${icon("check")} ${t("sc_none")}</div>`}
+      <p class="tiny muted" style="margin:10px 0 0">${icon("privacy")} ${t("sc_not_stored")}</p></div>
+    <div class="card card-pad"><div class="rcard-h">${t("sc_docs")}</div>${r.documents.map(d => `<div class="small"><span class="ltr">${esc(d.filename)}</span> · <span class="chip pv-document_extracted">${esc(d.doc_type)}</span> ${d.methods.includes("ocr") ? `<span class="chip ev-uncertain">OCR</span>` : ""}</div>`).join("")}
+      <div class="rcard-h" style="margin-top:14px">${t("sc_fees")} <span class="muted small">· ${r.fees_found.length}</span></div>
+      ${r.fees_found.map(f => `<div class="fee-row"><span class="ltr small grow">${esc(f.row || f.value)}</span><b class="num">${esc(f.amount)}</b></div>`).join("") || `<div class="muted">—</div>`}
+    </div></div>`;
+  $("#sstart") && ($("#sstart").onclick = async (e) => {
+    const b = e.currentTarget; b.disabled = true; b.textContent = t("starting");
+    try {
+      const fd = new FormData(); fd.append("narrative", r.suggested_narrative[L] || r.suggested_narrative.en);
+      if (S.scanSample) { for (const n of ["01_card_statement_fictional.pdf", "02_card_terms_fictional.pdf"]) { const blob = await (await fetch(`/api/demo/sample-docs/${n}`)).blob(); fd.append("files", new File([blob], n, { type: "application/pdf" })); } }
+      else S.scanFiles.forEach(f => fd.append("files", f));
+      const c = await api("/api/cases", { method: "POST", body: fd }); location.hash = `#/case/${c.id}`;
+    } catch (er) { toast(er.message, "error"); b.disabled = false; b.textContent = t("sc_start"); }
+  });
+}
+
+// ------------------------------------------------------------------ ask about your rights
+function viewAsk() {
+  S.askLog = S.askLog || [];
+  $("#view").innerHTML = `<div class="tool-hero"><span class="mi">${icon("regulations")}</span><div><h1>${t("ask_title")}</h1><p class="muted">${t("ask_sub")}</p></div></div>
+    <div class="card card-pad"><div class="ask-row"><input class="field" id="askq" dir="auto" maxlength="600" placeholder="${esc(t("ask_ph"))}"><button class="btn btn-primary" id="askgo" type="button">${t("ask_go")}</button></div>
+      <div class="ask-sugg">${t("ask_q").map(q => `<button class="chip-btn" type="button" data-q="${esc(q)}">${esc(q)}</button>`).join("")}</div></div>
+    <div id="asklog"></div>`;
+  const draw = () => $("#asklog").innerHTML = S.askLog.slice().reverse().map(x => `<div class="card ask-a ${x.r.answered ? "" : "no"}">
+      <div class="ask-q" dir="auto">${esc(x.q)}</div>
+      <div class="ask-ans" dir="auto">${x.r.answered ? "" : `<span class="chip ev-missing">${t("ask_no")}</span> `}${esc(x.r.answer)}</div>
+      ${x.r.quote ? `<blockquote class="ltr">${esc(x.r.quote)}…</blockquote>` : ""}
+      ${(x.r.sources || []).length ? `<div class="ask-src"><b class="small">${t("ask_src")}</b>${x.r.sources.map(s => `<div class="src ${(x.r.citations || []).includes(s.id) ? "cited" : ""}">${icon("source")}<span class="grow small">${esc(s.title)} · <span class="ltr">${esc(s.locator)}</span></span><a class="small" href="${esc(s.url)}" target="_blank" rel="noopener">${t("ask_open")}</a></div>`).join("")}</div>` : ""}
+      <div class="tiny muted">${t("ask_engine")}: ${esc(x.r.engine)}</div></div>`).join("");
+  const go = async (q) => {
+    q = (q || $("#askq").value).trim(); if (!q) return;
+    $("#askgo").disabled = true;
+    try { const r = await post("/api/ask", { question: q }); S.askLog.push({ q, r }); $("#askq").value = ""; draw(); }
+    catch (e) { toast(e.message, "error"); } finally { $("#askgo").disabled = false; }
+  };
+  $("#askgo").onclick = () => go(); $("#askq").onkeydown = (e) => { if (e.key === "Enter") go(); };
+  $$("[data-q]").forEach(b => b.onclick = () => go(b.dataset.q));
+  draw();
 }
 
 // ------------------------------------------------------------------ case workspace

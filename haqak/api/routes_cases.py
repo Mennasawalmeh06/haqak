@@ -11,7 +11,7 @@ from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 from pydantic import BaseModel, Field
 
 from haqak import config, store
-from haqak.agent import engine
+from haqak.agent import engine, followup
 from haqak.agent.understanding import detect_language
 from haqak.api.common import case_or_404, err, public, save_upload
 
@@ -28,7 +28,10 @@ def list_cases():
                     "issue_type": (c.get("understanding") or {}).get("issue_type"),
                     "counts": (c.get("evidence") or {}).get("counts"),
                     "narrative": c["narrative"][:160], "has_report": bool(c.get("report")),
-                    "last_event": (c["events"][-1] if c.get("events") else None)})
+                    "last_event": (c["events"][-1] if c.get("events") else None),
+                    "followup": followup.state(c),
+                    "owed": (c.get("audit") or {}).get("total_owed"),
+                    "strength": (c.get("debate") or {}).get("score")})
     return out
 
 

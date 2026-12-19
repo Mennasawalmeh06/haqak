@@ -13,6 +13,7 @@
     <a class="brand" href="/"><img src="/assets/logo.svg" alt=""><span class="ar">حقك</span><b>HAQAK</b></a>
     <nav class="nav">
       <a href="#how" data-i18n="nav_how"></a>
+      <a href="#tools" data-i18n="nav_tools"></a>
       <a href="#debate" data-i18n="nav_debate"></a>
       <a href="#team" data-i18n="nav_team"></a>
       <a href="#trust" data-i18n="nav_trust"></a>
@@ -113,6 +114,17 @@
   </div>
 </section>
 
+<!-- TOOLS without a complaint -->
+<section class="x-band x-tools" id="tools">
+  <span class="x-eyebrow" data-i18n="tools_eyebrow"></span>
+  <h2 class="x-h2" data-i18n="tools_h"></h2>
+  <div class="x-tool-grid">
+    <a class="x-tool" href="/app#/scan"><span data-ico="auditor"></span><h3 data-i18n="tool1"></h3><p data-i18n="tool1p"></p><span class="go" data-i18n="tool_go1"></span></a>
+    <a class="x-tool" href="/app#/ask"><span data-ico="regulations"></span><h3 data-i18n="tool2"></h3><p data-i18n="tool2p"></p><span class="go" data-i18n="tool_go2"></span></a>
+    <a class="x-tool" href="/app#/dashboard"><span data-ico="followup"></span><h3 data-i18n="tool3"></h3><p data-i18n="tool3p"></p><span class="go" data-i18n="tool_go3"></span></a>
+  </div>
+</section>
+
 <!-- TEAM -->
 <section class="x-band" id="team">
   <span class="x-eyebrow" data-i18n="team_eyebrow"></span>
@@ -158,7 +170,7 @@
 <script>
 const T = {
   ar: {
-    nav_how: "كيف يعمل", nav_debate: "اختبار الشكوى", nav_team: "الفريق", nav_trust: "الثقة", nav_app: "مساحة العمل",
+    nav_how: "كيف يعمل", nav_tools: "أدوات", nav_debate: "اختبار الشكوى", nav_team: "الفريق", nav_trust: "الثقة", nav_app: "مساحة العمل",
     eyebrow: "وكيل الحقوق المالية · الأردن",
     hero_h1: "حقّك المالي،<br><em>بالدليل وبالرقم.</em>",
     hero_lead: "صف مشكلتك مع البنك بكلماتك وارفع كشف حسابك. «حقك» يقرأ مستنداتك، ويحسب المبلغ المستحق لك سطراً سطراً، ويختبر شكواك أمام «محامي البنك» قبل أن تصل للبنك — ولا يُنشئ شيئاً قبل موافقتك.",
@@ -191,6 +203,10 @@ const T = {
     c2: "الكشف يُظهر نفس الوصف ونفس المبلغ مرتين، وشروط البطاقة تنص على أن الرسم يُستوفى مرة واحدة سنوياً.",
     c2s: "كشف البطاقة · شروط البطاقة", c3: "مردود بالأدلة",
     meter: "قوة الشكوى", chat_cap: "مثال من الحالة التجريبية S01",
+    tools_eyebrow: "أدوات بدون شكوى", tools_h: "مش لازم تكون عندك شكوى لتستفيد",
+    tool1: "افحص كشفك بثواني", tool1p: "ارفع كشف الشهر، والمدقّق بيطلّعلك أي رسوم مكررة أو غرامات مشبوهة وقديش إلك. ما بنحفظ ملفك.", tool_go1: "افحص الآن",
+    tool2: "اسأل عن حقك", tool2p: "سؤال بلغتك، وجواب من نصوص البنك المركزي الرسمية فقط، مع المصدر.", tool_go2: "اسأل",
+    tool3: "تابع ملفاتك", tool3p: "كل شكاواك بمكان واحد: كم يوم باقي لرد البنك، وشو الخطوة الجاية.", tool_go3: "ملفاتي",
     team_eyebrow: "الفريق", team_h: "عشرة وكلاء، لكل واحد دور واضح",
     trust_eyebrow: "الثقة والخصوصية", trust_h: "صادق بشأن ما يعرفه وما لا يعرفه",
     t1: "لكل ادعاء مصدر", t1p: "نميّز بين النص الرسمي، وأقوالك، والحقائق المستخرجة، وتفسيرات النظام.",
@@ -205,7 +221,7 @@ const T = {
     foot: "«حقك» ليس جهة رقابية ولا بنكاً ولا استشارة قانونية. البيانات في العرض التجريبي وهمية."
   },
   en: {
-    nav_how: "How it works", nav_debate: "Stress test", nav_team: "Team", nav_trust: "Trust", nav_app: "Workspace",
+    nav_how: "How it works", nav_tools: "Tools", nav_debate: "Stress test", nav_team: "Team", nav_trust: "Trust", nav_app: "Workspace",
     eyebrow: "Financial Rights Agent · Jordan",
     hero_h1: "Your financial rights,<br><em>proven and calculated.</em>",
     hero_lead: "Describe your problem with the bank in your own words and upload your statement. HAQAK reads your documents, calculates what you are owed line by line, and stress-tests your complaint against the “Bank's Advocate” before the bank ever sees it — and creates nothing until you approve.",
@@ -238,6 +254,10 @@ const T = {
     c2: "The statement shows the same description and amount twice, and the card terms say the fee is charged once per year.",
     c2s: "card statement · card terms", c3: "rebutted with evidence",
     meter: "Complaint strength", chat_cap: "Example from sample case S01",
+    tools_eyebrow: "Tools without a complaint", tools_h: "You don't need a complaint to benefit",
+    tool1: "Check a statement in seconds", tool1p: "Upload this month's statement; the Auditor finds duplicate charges or suspicious fees and what you're owed. Nothing is stored.", tool_go1: "Check now",
+    tool2: "Ask about your rights", tool2p: "A question in your words, answered only from official CBJ texts, with the source.", tool_go2: "Ask",
+    tool3: "Track your files", tool3p: "All your complaints in one place: days left for the bank to reply and the next step.", tool_go3: "My files",
     team_eyebrow: "The team", team_h: "Ten agents, each with one clear job",
     trust_eyebrow: "Trust & privacy", trust_h: "Honest about what it knows — and what it doesn't",
     t1: "Every claim has a source", t1p: "Official text, your statements, extracted facts and system interpretations are labelled apart.",

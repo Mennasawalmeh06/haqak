@@ -2,7 +2,16 @@
    `journey` is the 6-step user journey shown on every page: t = title, h = one-line helper. */
 window.I18N = {
   ar: {
-    nav_dash: "حالاتي", nav_new: "ابدأ", lang: "English",
+    nav_dash: "حالاتي", nav_new: "ابدأ", lang: "English", nav_scan: "افحص كشفك", nav_ask: "اسأل عن حقك",
+    sc_title: "افحص كشفك بثواني", sc_sub: "ارفع كشف حسابك أو بطاقتك (ويفضّل مع شروط البطاقة). المدقّق المالي بيقرأه وبيعيد حساب الرسوم. ما بنحفظ ملفك.",
+    sc_go: "افحص الكشف", sc_sample: "جرّب بكشف تجريبي", sc_running: "جاري الفحص…", sc_found: "ممكن يكون إلك",
+    sc_none: "ما لقينا رسوم مكررة أو غرامات مشبوهة بهالكشف.", sc_fees: "الرسوم اللي لقيناها بالكشف", sc_obs: "ملاحظات",
+    sc_start: "ابدأ ملف شكوى بهالنتيجة", sc_not_stored: "تم الفحص بدون حفظ الملف.", sc_docs: "المستندات",
+    ask_title: "اسأل عن حقك", ask_sub: "اسأل بلغتك. الجواب من نصوص البنك المركزي الأردني الرسمية فقط، ومع كل جواب مصدره.",
+    ask_ph: "مثلاً: البنك بيحقله يرفع الفائدة علي؟", ask_go: "اسأل", ask_src: "المصادر الرسمية", ask_no: "ما في نص رسمي بيجاوب",
+    ask_q: ["كم مدة رد البنك على شكواي؟", "هل يحق للبنك رفع الفائدة على قرضي؟", "شو بعمل إذا البنك ما ردّ على شكواي؟", "هل تأجيل القسط إله تكلفة؟"],
+    ask_open: "افتح المصدر", ask_engine: "المحرك",
+    tr_title: "متابعاتي", tr_sub: "الشكاوى اللي قدّمتها ومهلها", tr_days: "يوم باقي", tr_over: "انتهت المهلة — جهّز التصعيد", tr_cbj: "عند البنك المركزي", tr_esc: "رسالة التصعيد جاهزة",
     sys_claude: "Claude", sys_offline: "محرك محلي (بدون إنترنت)", sys_ocr: "OCR", sys_kb: "مقطعاً رسمياً",
     journey_aria: "خطوات إعداد ملف الشكوى", you_are_here: "أنت هنا", step_word: "الخطوة", of6: "من 6", optional: "اختياري",
     journey: [
@@ -103,7 +112,16 @@ window.I18N = {
     scope_label: "وصف المشكلة",
   },
   en: {
-    nav_dash: "My cases", nav_new: "Start", lang: "العربية",
+    nav_dash: "My cases", nav_new: "Start", lang: "العربية", nav_scan: "Check a statement", nav_ask: "Ask about your rights",
+    sc_title: "Check your statement in seconds", sc_sub: "Upload your account or card statement (ideally with the card terms). The Financial Auditor reads it and recalculates the charges. Your file is not stored.",
+    sc_go: "Check statement", sc_sample: "Try a sample statement", sc_running: "Checking…", sc_found: "You may be owed",
+    sc_none: "No duplicate charges or suspicious fees found in this statement.", sc_fees: "Charges found in the statement", sc_obs: "Observations",
+    sc_start: "Start a complaint file with this result", sc_not_stored: "Checked without storing the file.", sc_docs: "Documents",
+    ask_title: "Ask about your rights", ask_sub: "Ask in your own words. Answers come only from official Central Bank of Jordan texts, each with its source.",
+    ask_ph: "e.g. Can the bank raise the interest on my loan?", ask_go: "Ask", ask_src: "Official sources", ask_no: "No official text answers this",
+    ask_q: ["How long does the bank have to answer my complaint?", "Can the bank raise the interest on my loan?", "What can I do if the bank doesn't reply?", "Does deferring an installment cost extra?"],
+    ask_open: "Open source", ask_engine: "Engine",
+    tr_title: "My follow-ups", tr_sub: "Complaints you submitted and their deadlines", tr_days: "days left", tr_over: "Deadline passed — prepare the escalation", tr_cbj: "With the CBJ", tr_esc: "Escalation letter ready",
     sys_claude: "Claude", sys_offline: "Offline engine", sys_ocr: "OCR", sys_kb: "official passages",
     journey_aria: "Steps to prepare your complaint file", you_are_here: "You are here", step_word: "Step", of6: "of 6", optional: "optional",
     journey: [
